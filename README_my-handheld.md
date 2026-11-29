@@ -136,36 +136,83 @@ ILI9341_CMD(0x29);       // Display on
 
 ---
 
-## 4. 音频：USB 声卡 → I2S DAC
+## 4. 音频：`usb.c` 退场，改用 I2S DAC
 
-target 原本是 `RG_AUDIO_USE_USB 1`（S3 当 USB host 接 UAC1.0 小尾巴）。改成板载 I2S：
+### 4.0 改之前是什么状态
 
-**步骤 4.1**：`config.h`
+- `config.h`：`RG_AUDIO_USE_INT_DAC 0` / `RG_AUDIO_USE_EXT_DAC 0` / `RG_AUDIO_USE_USB 1`
+- 也就是 ESP32-S3 的 OTG 口当 **USB host**，外接一支 UAC1.0 的 USB 小尾巴出声（`drivers/audio/usb.c` 里装了 IDF 的 `usb_host` 栈，还在 core 1 起了一个常驻 daemon 任务泵事件）
+- `rg_audio.c` 的 sink 表编译成 `OFF (Dummy)` → `Wired (USB DAC)` 两项，默认选 `sinks[1 % count]`，正好就是 USB
+
+### 4.1 为什么要换
+
+- 省掉一个外置声卡，I2S 由硬件 DMA 直接喂，延迟/抖动都比 USB 小
+- `RG_AUDIO_USE_USB 0` 之后 `usb.c` 整体编成空实现：少一大坨 `usb_host` 代码，也少一个常驻任务，heap 和 core1 的 CPU 时间都松一点
+- I2S 走 `I2S_NUM_0`，16bit、DMA 4×180，采样率由 `i2s_set_sample_rates()` 现场设，mame-go 的 32000Hz 直接支持
+
+### 4.2 步骤一：`config.h` 三开关 + 引脚
 
 ```c
-#define RG_AUDIO_USE_INT_DAC   0   // S3 无内置 DAC
+#define RG_AUDIO_USE_INT_DAC   0   // S3 没有内置 DAC，必须 0，否则 i2s.c 直接 #error
 #define RG_AUDIO_USE_EXT_DAC   1   // 打开 I2S 外置 DAC
 #define RG_AUDIO_USE_USB       0   // 关掉 USB host
 
 #define RG_GPIO_SND_I2S_BCK    41
 #define RG_GPIO_SND_I2S_WS     42
 #define RG_GPIO_SND_I2S_DATA   40
-// 可选：MAX98357A 的 SD 脚接 GPIO 做静音控制
-// #define RG_GPIO_SND_AMP_ENABLE ...
+// 可选：MAX98357A 的 SD（shutdown）脚接 GPIO 做静音控制
+// #define RG_GPIO_SND_AMP_ENABLE         <GPIO>
+// #define RG_GPIO_SND_AMP_ENABLE_INVERT  // SD 低电平使能的模块加这一行
 ```
 
-**步骤 4.2** 接线
+### 4.3 步骤二：为什么这三个宏必须先写
+
+`drivers/audio/i2s.c` 第 6–7 行是硬检查：
+
+```c
+#if RG_AUDIO_USE_EXT_DAC && (!defined(RG_GPIO_SND_I2S_BCK) || !defined(RG_GPIO_SND_I2S_WS) || !defined(RG_GPIO_SND_I2S_DATA))
+#error "RG_AUDIO_USE_EXT_DAC requires RG_GPIO_SND_I2S_BCK, RG_GPIO_SND_I2S_WS and RG_GPIO_SND_I2S_DATA to be configured in the target config"
+```
+
+所以顺序必须是：**先加引脚宏，再把 EXT_DAC 改 1**。反过来就是编译失败，不是运行失败。
+
+### 4.4 步骤三：接线
 
 ```
-DAC BCLK/SCK ← GPIO41
-DAC LRCK/WS  ← GPIO42
-DAC DIN      ← GPIO40
-GND 共地，VIN 接 5V（MAX98357A）或 3.3V（小 I2S DAC）
+DAC BCLK / SCK  ← GPIO41
+DAC LRCK / WS   ← GPIO42
+DAC DIN         ← GPIO40
+GND             ← GND（必须共地，否则只有噪声）
+VIN             ← 5V（MAX98357A）或 3.3V（PCM5102 这类小 I2S DAC）
 ```
 
-**步骤 4.3** 首次开机后进 **设置 → 音频输出**，选 `Speaker (I2S)`。不选的话默认可能是 `Wired (USB)`：`rg_audio.c` 用 `sinks[1 % count]` 作默认 sink，sinks 顺序是 OFF → Wired(USB) → Speaker(I2S)。
+MAX98357A 的 GAIN 脚：悬空 9dB、接 GND 15dB、接 VDD 3dB、经 100k 到 VDD 6dB；SD 脚悬空即常开。
 
-> `drivers/audio/i2s.c` 顶部有 `#error`，三个 `RG_GPIO_SND_I2S_*` 宏缺一个就编译不过——这也是必须先把宏写进 `config.h` 的原因。IDF 5.3 的 legacy I2S API 随 `driver` 组件编译，sdkconfig 不用改。
+### 4.5 步骤四：开机选 sink
+
+首次开机进 **设置 → Audio out（音频输出）**，选 `Speaker (I2S)`。
+
+细节：`rg_audio.c` 的 sink 表是 `OFF` → `Wired (USB DAC)`（仅 USB=1 时存在）→ `Speaker (I2S)`（仅 EXT_DAC=1 时存在），默认取 `sinks[1 % count]`。USB 关掉后 index 1 就落到 `Speaker (I2S)`，所以**多数情况下不用手动选也直接出声**；两个都开着时才会默认走 USB，需要手动切。
+
+### 4.6 步骤五：验证
+
+串口（115200）能看到：
+
+```
+Audio ready. sink='Speaker (I2S)', samplerate=32000, volume=...
+```
+
+失败则是 `Failed to initialize audio. sink='Speaker (I2S)'`，此时检查 41/42/40 有没有被别的东西占掉。
+
+### 4.7 引脚冲突自查
+
+- 40/41/42 不能与按键、LCD、SD、PSRAM 冲突。老机型上 GPIO40 是 B 键，`config.h` 里注释就写了别照抄 `DATA=40`；这台机器的按键已经挪到 15/5/21/1，40 空着才能用
+- I2S 占的是 `I2S_NUM_0`，屏和卡的 SPI 是 SPI2/SPI3，互不影响
+- IDF 5.3 里 legacy I2S API 仍在 `driver` 组件内，**sdkconfig 不用改**
+
+### 4.8 想两个都留怎么办
+
+`RG_AUDIO_USE_USB 1` + `RG_AUDIO_USE_EXT_DAC 1` 同时开也行：sink 表变三项，默认走 USB，插着尾巴就用 USB、拔了去 Audio out 切 I2S。代价是 `usb_host` 那套代码和一个 core1 任务常驻，flash 和 RAM 都要多花，我这边为了省空间和那点 CPU 直接关掉了。
 
 ---
 
