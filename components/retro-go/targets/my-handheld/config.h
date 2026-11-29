@@ -3,21 +3,21 @@
 
 // Storage
 #define RG_STORAGE_ROOT             "/sd"
-#define RG_STORAGE_SDSPI_HOST       SPI2_HOST
+#define RG_STORAGE_SDSPI_HOST       SPI3_HOST
 #define RG_STORAGE_SDSPI_SPEED      SDMMC_FREQ_DEFAULT
 // #define RG_STORAGE_SDMMC_HOST       SDMMC_HOST_SLOT_1
 // #define RG_STORAGE_SDMMC_SPEED      SDMMC_FREQ_DEFAULT
-// #define RG_STORAGE_FLASH_PARTITION  "vfs"
+//#define RG_STORAGE_FLASH_PARTITION  "vfs"
 
 // Audio
 #define RG_AUDIO_USE_INT_DAC        0   // ESP32-S3 has no built-in DAC; keep disabled
-#define RG_AUDIO_USE_EXT_DAC        0   // Enable only after assigning valid, unused I2S pins below
-#define RG_AUDIO_USE_USB            1   // USB audio dongle on the native USB (OTG) port, see drivers/audio/usb.c
+#define RG_AUDIO_USE_EXT_DAC        1   // Enable only after assigning valid, unused I2S pins below
+#define RG_AUDIO_USE_USB            0   // USB audio dongle on the native USB (OTG) port, see drivers/audio/usb.c
 
 // Video
-#define RG_SCREEN_DRIVER            0   // 0 = ILI9341/ST7789
+#define RG_SCREEN_DRIVER            1   // 0 = ILI9341/1 = ST7789
 #define RG_SCREEN_HOST              SPI2_HOST
-#define RG_SCREEN_SPEED             SPI_MASTER_FREQ_40M // SPI_MASTER_FREQ_80M
+#define RG_SCREEN_SPEED             SPI_MASTER_FREQ_80M // SPI_MASTER_FREQ_80M
 #define RG_SCREEN_BACKLIGHT         1
 #define RG_SCREEN_WIDTH             320
 #define RG_SCREEN_HEIGHT            240
@@ -49,7 +49,7 @@
 
 // Input
 // Refer to rg_input.h to see all available RG_KEY_* and RG_GAMEPAD_*_MAP types
-
+#if 0
 #define RG_GAMEPAD_GPIO_MAP { \
     {RG_KEY_UP,     .num = GPIO_NUM_8, .pullup = 1, .level = 0}, \
     {RG_KEY_DOWN,   .num = GPIO_NUM_6, .pullup = 1, .level = 0}, \
@@ -62,6 +62,24 @@
     {RG_KEY_Y,      .num = GPIO_NUM_21, .pullup = 1, .level = 0}, \
     {RG_KEY_X,   .num = GPIO_NUM_1, .pullup = 1, .level = 0}  \
 }
+#endif
+
+
+#define RG_GAMEPAD_GPIO_MAP {\
+{RG_KEY_UP,     .num = GPIO_NUM_7,  .pullup = 1, .level = 0},\
+{RG_KEY_RIGHT,  .num = GPIO_NUM_6,  .pullup = 1, .level = 0},\
+{RG_KEY_DOWN,   .num = GPIO_NUM_46, .pullup = 1, .level = 0},\
+{RG_KEY_LEFT,   .num = GPIO_NUM_45, .pullup = 1, .level = 0},\
+{RG_KEY_SELECT, .num = GPIO_NUM_16, .pullup = 1, .level = 0},\
+{RG_KEY_START,  .num = GPIO_NUM_17, .pullup = 1, .level = 0},\
+{RG_KEY_MENU,   .num = GPIO_NUM_18, .pullup = 1, .level = 0},\
+{RG_KEY_OPTION, .num = GPIO_NUM_8,  .pullup = 1, .level = 0},\
+{RG_KEY_A,      .num = GPIO_NUM_15, .pullup = 1, .level = 0},\
+{RG_KEY_B,      .num = GPIO_NUM_5,  .pullup = 1, .level = 0},\
+{RG_KEY_Y,      .num = GPIO_NUM_21, .pullup = 1, .level = 0}, \
+{RG_KEY_X,      .num = GPIO_NUM_1,  .pullup = 1, .level = 0}  \
+}
+
 
 #define RG_GAMEPAD_VIRT_MAP {\
     {RG_KEY_MENU, .src = RG_KEY_START | RG_KEY_SELECT},\
@@ -80,6 +98,7 @@
 // #define RG_GPIO_LED                 -1
 
 // SPI Display (back up working)
+#if 0
 #define RG_GPIO_LCD_MISO            -1
 #define RG_GPIO_LCD_MOSI            GPIO_NUM_13
 #define RG_GPIO_LCD_CLK             GPIO_NUM_12
@@ -92,6 +111,27 @@
 #define RG_GPIO_SDSPI_MOSI          GPIO_NUM_13
 #define RG_GPIO_SDSPI_CLK           GPIO_NUM_12
 #define RG_GPIO_SDSPI_CS            GPIO_NUM_18
+#endif
+
+#define RG_GPIO_LCD_MISO            GPIO_NUM_NC
+#define RG_GPIO_LCD_MOSI            GPIO_NUM_12
+#define RG_GPIO_LCD_CLK             GPIO_NUM_48
+#define RG_GPIO_LCD_CS              GPIO_NUM_14
+#define RG_GPIO_LCD_DC              GPIO_NUM_47
+#define RG_GPIO_LCD_BCKL            GPIO_NUM_39
+#define RG_GPIO_LCD_RST             GPIO_NUM_3
+
+#define RG_GPIO_SDSPI_MISO          GPIO_NUM_9
+#define RG_GPIO_SDSPI_MOSI          GPIO_NUM_11
+#define RG_GPIO_SDSPI_CLK           GPIO_NUM_13
+#define RG_GPIO_SDSPI_CS            GPIO_NUM_10
+
+
+
+#define RG_GPIO_SND_I2S_BCK         41
+#define RG_GPIO_SND_I2S_WS          42
+#define RG_GPIO_SND_I2S_DATA        40
+
 
 // External I2S speaker amp/DAC (for example, MAX98357A). Not enabled in this build.
 // Before setting RG_AUDIO_USE_EXT_DAC to 1, assign real pins and ensure they do not
