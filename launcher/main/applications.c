@@ -752,6 +752,9 @@ void applications_init(void) {
   application("NEC PC Engine", "pce", "pce zip", "retro-core", 0);
   application("DOOM", "doom", "wad zip", "prboom-go", 0);
   application("Arcade (MAME)", "arcade", "zip", "mame-go", 0);
+ 
+  application("Neo Geo", "neogeo", "zip", "mame-go", 0);
+
   application("Wolfenstein 3D", "wolf3d", "w3d wl6 wl1 sod zip", "wolf4sdl", 0);
   application("Duke Nukem 3D", "duke3d", "grp zip", "duke3d-go", 0);
   application("Quake", "quake", "quake pak", "quake-go", 0);
