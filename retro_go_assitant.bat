@@ -1,0 +1,1 @@
+python rg_assistant_compact v1.2.py

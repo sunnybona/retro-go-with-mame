@@ -30,7 +30,7 @@ PROJECT_APPS = {
   'atari-core':     [0, 16, 1245184],
   'gbsp':           [0, 16, 851968],
   'gwenesis':       [0, 16, 1310720],
-  'mame-go':        [0, 16, 1900544],
+  'mame-go':        [0, 16, 2097152],
   'pico8':          [0, 16, 655360],
   'wsc-go':         [0, 16, 524288],
   'scummvm-go':     [0, 16, 2097152],
@@ -80,7 +80,7 @@ def run(cmd, cwd=None, check=True):
     return subprocess.run(cmd, shell=False, cwd=cwd, check=check)
 
 
-def build_image(apps, output_file, img_type="odroid", fatsize=0, target="unknown", version="unknown"):
+def build_image(apps, output_file, img_type="odroid", fatsize=0, target="unknown", version="unknown", mamerom=None):
     print("Building firmware image with: %s\n" % " ".join(apps))
     args = [MKFW_PY, "--type", img_type, "--name", PROJECT_NAME, "--icon", PROJECT_ICON, "--version", PROJECT_VER]
 
@@ -115,6 +115,11 @@ def build_image(apps, output_file, img_type="odroid", fatsize=0, target="unknown
             subtype = ota_next_id
             ota_next_id += 1
         args += [str(part[0]), str(subtype), str(part[2]), app, os.path.join(app, "build", app + ".bin")]
+    
+    if mamerom and int(mamerom, 0):
+        args += ["1", str(0x40), str(int(mamerom, 0)), "mamerom", "none"]
+
+    
     if fatsize:
         args += ["1", "129", fatsize, "vfs", "none"]
 
@@ -204,6 +209,11 @@ parser.add_argument(
 parser.add_argument(
     "--baud", default=DEFAULT_BAUD, help="Serial baudrate to use for flashing"
 )
+
+parser.add_argument(
+    "--mamerom", default="0", help="Add a 'mamerom' data partition of the given size in bytes (e.g. 4194304 or 0x400000)."
+)
+
 parser.add_argument(
     "--fatsize", help="Add FAT storage partition of provided size (500K, 5M,...) to the built image."
 )
@@ -240,14 +250,16 @@ try:
         print("=== Step: Packing ===\n")
         if FW_FORMAT in ["odroid", "esplay"]:
             fw_file = ("%s_%s_%s_%s.fw" % (PROJECT_NAME, PROJECT_VER, BUILD_ID, args.target))
-            build_image(apps, fw_file, FW_FORMAT, args.fatsize, args.target, PROJECT_VER)
+            build_image(apps, fw_file, FW_FORMAT, args.fatsize, args.target, PROJECT_VER, args.mamerom)
+
         else:
             print("Device doesn't support fw format, try build-img!")
 
     if command in ["build-img", "release", "install"]:
         print("=== Step: Packing ===\n")
         img_file = ("%s_%s_%s_%s.img" % (PROJECT_NAME, PROJECT_VER, BUILD_ID, args.target))
-        build_image(apps, img_file, IDF_TARGET, args.fatsize, args.target, PROJECT_VER)
+        build_image(apps, img_file, IDF_TARGET, args.fatsize, args.target, PROJECT_VER, args.mamerom)
+
 
     if command in ["install"]:
         print("=== Step: Flashing entire image to device ===\n")
