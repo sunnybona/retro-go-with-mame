@@ -11,6 +11,7 @@ set(COMPONENT_SRCS
     src/cpu/i8039/i8039.c
     src/cpu/m6502/m6502.c
     src/cpu/m68000/m68kmame.c
+    src/cpu/m6809/m6809.c
     src/cpu/s2650/s2650.c
     src/cpu/z80/z80.c
     src/cpu/z80/z80snd.c
@@ -23,6 +24,7 @@ set(COMPONENT_SRCS
     src/drivers/astrocde.c
     src/drivers/bloodbro.c
     src/drivers/circus.c
+    src/drivers/ddragon2.c
     src/drivers/dkong.c
     src/drivers/exidy.c
     src/drivers/frogger.c
@@ -116,13 +118,16 @@ set(COMPONENT_ADD_INCLUDEDIRS "src src/libretro src/libretro/libretro-common/inc
 set(COMPONENT_REQUIRES "retro-go")
 set(COMPONENT_ADD_LDFRAGMENTS "linker.lf")
 register_component()
+# the 6809 core is big; the mame-go app partition is a tight fit, so build it small
+set_source_files_properties(src/cpu/m6809/m6809.c PROPERTIES COMPILE_FLAGS "-Os")
+set_source_files_properties(src/drivers/ddragon2.c PROPERTIES COMPILE_FLAGS "-Os")
 rg_setup_compile_options(
     -O2 -w -fsigned-char -fcommon
     -Wno-error=incompatible-pointer-types -Wno-error=int-conversion
     -Wno-error=implicit-function-declaration -Wno-error=implicit-int
     -DALIGN_INTS -DALIGN_SHORTS -DMAME_UNDERCLOCK -DMAME_FASTSOUND -DBIGCASE
     -D__LIBRETRO__ -DLSB_FIRST -DMAMEGO
-    -DHAS_Z80=1 -DHAS_M68000=1 -DHAS_M6502=1 -DHAS_M65C02=1 -DHAS_N2A03=1 -DHAS_I8035=1 -DHAS_S2650=1
+    -DHAS_Z80=1 -DHAS_M68000=1 -DHAS_M6502=1 -DHAS_M65C02=1 -DHAS_N2A03=1 -DHAS_I8035=1 -DHAS_S2650=1 -DHAS_M6809=1 -DHAS_HD6309=1
     -DHAS_NAMCO=1 -DHAS_CUSTOM=1 -DHAS_SN76496=1 -DHAS_AY8910=1 -DHAS_YM2203=1 -DHAS_YM2610=1 -DHAS_YM3812=1 -DHAS_QSOUND=1
     -DHAS_DAC=1 -DHAS_SAMPLES=1 -DHAS_HC55516=1 -DHAS_ASTROCADE=1 -DHAS_TMS5220=1 -DHAS_NES=1 -DHAS_OKIM6295=1 -DHAS_ADPCM=1 -DHAS_YM2151=1
 )
