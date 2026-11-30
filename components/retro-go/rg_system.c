@@ -1188,7 +1188,12 @@ void rg_system_set_overclock(int level)
     #define I2C_BBPLL_HOSTID               1
     #define I2C_BBPLL_OC_DIV_7_0           3
     #define OC
-    #define OC_MAX_LEVEL                   8
+    /* One level is one BBPLL divider step, which measures ~5MHz on this chip
+     * (level 8 read back as 279MHz), so keep the multiplier at 1 and let the
+     * range go further instead: level 16 ≈ 320MHz, 24 ≈ 360MHz. Anything past
+     * ~320MHz is out of spec and usually shows up as PSRAM corruption, display
+     * glitches or a panic, so treat the higher levels as experiments. */
+    #define OC_MAX_LEVEL                  40
     #define OC_MIN_LEVEL                  -8
     #define OC_DIV7_MULTIPLIER             1
 #endif

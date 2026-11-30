@@ -501,6 +501,7 @@ mame-go 用的是 **MAME 0.37b5**（mame2000-libretro 子集）的 ROM 集。核
 - **Neo Geo 首次载入慢**：`mamego_neospr.c` 会把 C ROM 转成 SD 上的 `<game>_gfx<n>.spr`，采样转成 `.pcm`，只在第一次做。kof98 这种是 64MB 精灵 + 16MB 采样 ≈ 82MB 写卡，慢卡十几分钟；期间屏幕是停的，串口只有 `neospr: converting …`。
 - **kof98 这类大游戏会卡**：程序区 5MB 必须在 PSRAM，8MB PSRAM 剩下给精灵分页缓存的最多 1～3MB，读卡补页会掉帧。
 - **`partition.csv` 是 dummy**：只为让 esp-idf 构建不报错，真正的表由 `rg_tool.py` + `tools/mkfw.py` 生成。
+- **超频档位已扩到 -8～+40**（`rg_system.c` 的 S3 分支，`OC_MAX_LEVEL 40`，`OC_DIV7_MULTIPLIER` 仍是 1）。实测每档约 +5MHz：+8≈279MHz、+16≈320MHz、+24≈360MHz。>320MHz 属于超规格，典型表现是 PSRAM 读错、花屏、直接 panic，试验时一档一档加，看到异常就退回。超频后串口日志可能乱码（S3 分支没改 UART 波特率），判断问题请回到 0 档。
 
 ---
 
