@@ -323,6 +323,28 @@ static int16_t input_state_cb(unsigned port, unsigned device, unsigned index, un
         if (joystick & map[i].rg)
             bits |= 1 << map[i].retro;
 
+    /* The handheld has only two dedicated action buttons. START doubles as
+     * retro Button3, which is the third MAME button (HP in sf2, the second
+     * punch in ddragon2). Derived here rather than in config.h so that
+     * retro-go's virtual keys (START+SELECT = MENU, START+B = OPTION) keep
+     * matching their source combination exactly. */
+    if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_START))
+        bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y;
+
+    /* Six-button games (sf2 and friends) shift to the kick row while SELECT
+     * is held: B/A/START become Button4/5/6 (LK/MK/HK). SELECT still maps to
+     * coin above and MAME counts a coin only on the press edge, so this
+     * doubles as "press SELECT to insert a credit". */
+    if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_SELECT))
+    {
+        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_B))
+            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_X; /* LK */
+        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_A))
+            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_L; /* MK */
+        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_START))
+            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_R; /* HK */
+    }
+
     if (id == RETRO_DEVICE_ID_JOYPAD_MASK)
         return bits;
     return (bits >> id) & 1;

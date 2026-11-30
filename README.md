@@ -1,5 +1,7 @@
 # Retro-Go Pro · my-handheld 改装记录
 
+> 原项目说明（pcgamer404 的 retro-go-pro 介绍、安装、图片）保留在 [`README_upstream.md`](README_upstream.md)。
+
 本分支 `my-handheld` 是在 [pcgamer404/retro-go-pro](https://github.com/pcgamer404/retro-go-pro)（上游为 [ducalex/retro-go](https://github.com/ducalex/retro-go)）基础上，把我这台 ESP32-S3 掌机从"能开机"改到"能玩 CPS1/Neo Geo/双截龙2"的全部改动。
 
 按顺序做完下面 9 项即可复现。每一步都给出**改哪个文件、改什么、为什么**。
@@ -132,7 +134,46 @@ ILI9341_CMD(0x29);       // Display on
 }
 ```
 
-`rg_input.h` 默认映射到 libretro：B→1、A→2、Y→3、X→4，所以 X/Y 在手就能玩三键以上游戏。缺键的机型（只有 A/B）可以用 `VIRT_MAP` 临时把 `START|A` 映射成 Y 应急。
+`rg_input.h` 默认映射到 libretro：B→1、A→2、Y→3、X→4，所以 X/Y 在手就能玩三键以上游戏。
+
+### 3.1 只有两个动作键时：START 兼第三键 + SELECT 切踢档
+
+这台机上 Y/X（GPIO21/1）其实没焊键，实际可用的动作键只有 A、B，遇到三键和六键街机就不够用。解决办法写在 **mame-go 自己**的 `input_state_cb()` 里，不改 config.h —— 原因见下面「为什么不能放在 config.h」。
+
+`mame-go/main/main.c`，在 `bits` 累加完之后加两段：
+
+```c
+    /* 两个动作键的板子：START 兼任 retro Button3（sf2 的 HP、ddragon2 的右拳） */
+    if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_START))
+        bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y;
+
+    /* 六键游戏：按住 SELECT 时 B/A/START 变成三个踢键 */
+    if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_SELECT))
+    {
+        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_B))
+            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_X;   /* LK */
+        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_A))
+            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_L;   /* MK */
+        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_START))
+            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_R;   /* HK */
+    }
+```
+
+由此得到的键位：
+
+| 操作 | 拳档（默认） | 踢档（按住 SELECT） |
+|---|---|---|
+| B | 轻拳 LP（sf2）、左拳（ddragon2） | 轻踢 LK |
+| A | 中拳 MP（sf2）、踢（ddragon2） | 中踢 MK |
+| START | 重拳 HP | 重踢 HK |
+
+- ddragon2 的第三键是 `IPT_BUTTON3`（`drivers/ddragon2.c` 的 port4 0x02），对应 retro **Y**，所以 START 兼任 Y 就补上了右拳；`IPT_BUTTON4` 它根本不用，别把 X 当右拳。
+- SELECT 原本就是投币键（`main.c` 把 `RG_KEY_SELECT` 映射到 `RETRO_DEVICE_ID_JOYPAD_SELECT`，注释 `/* coin */`）。MAME 的投币只在按下边沿计一次，所以「按一下 SELECT 投一枚币，按住 SELECT 进踢档」可以共存，不会无限投币。
+- sf2 的 DIP 里有 Free Play，但 mame2000 只暴露 frameskip / sample rate 等 core option，没有 DIP 入口，投币还是得靠 SELECT。
+
+**为什么不能放在 config.h**：`rg_input.c` 的虚拟键判定是 `if (state == keymap_virt[i].src) state = keymap_virt[i].key;` —— 完全相等、且是覆盖赋值。若用「同一 GPIO 登记两条」把 START 也登记成 Y，按下 START 后 state 就变成 `START|Y`，`START|SELECT`（MENU）和 `START|B`（OPTION）两个组合永远匹配不上，游戏内菜单直接打不开。同理也别用 `VIRT_MAP` 做组合键：一按方向键组合就不成立。
+
+另外 `OPTION`(GPIO8)、`MENU`(GPIO18) 都不能借：按下就立刻弹模拟器菜单（`main.c` 里 `if (joystick & RG_KEY_MENU) rg_gui_game_menu(); else if (joystick & RG_KEY_OPTION) rg_gui_options_menu();`）。
 
 ---
 
