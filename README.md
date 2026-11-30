@@ -502,7 +502,7 @@ mame-go 用的是 **MAME 0.37b5**（mame2000-libretro 子集）的 ROM 集。核
 - **kof98 这类大游戏会卡**：程序区 5MB 必须在 PSRAM，8MB PSRAM 剩下给精灵分页缓存的最多 1～3MB，读卡补页会掉帧。
 - **`partition.csv` 是 dummy**：只为让 esp-idf 构建不报错，真正的表由 `rg_tool.py` + `tools/mkfw.py` 生成。
 - **超频档位已扩到 -8～+40**（`rg_system.c` 的 S3 分支，`OC_MAX_LEVEL 40`，`OC_DIV7_MULTIPLIER` 仍是 1）。实测每档约 +5MHz：+8≈279MHz、+16≈320MHz、+24≈360MHz。>320MHz 属于超规格，典型表现是 PSRAM 读错、花屏、直接 panic，试验时一档一档加，看到异常就退回。超频后串口日志可能乱码（S3 分支没改 UART 波特率），判断问题请回到 0 档。
-- **mame-go 开机自动锁 +8 档（≈280MHz）**：`main.c` 的 `app_main()` 在 `rg_system_init()` 之后调 `rg_system_set_overclock(8)`，省得每次进 Options 手调；进游戏后仍可在 Options → Overclock 临时改，重启回到 8。实测 280 是这颗 BBPLL 的上限（再往上 PLL 锁不住，MHz 不再增长）。注意超频路径会顺带把 `app.frameskip` 设为 1（开启自动跳帧）。
+- **mame-go 开机自动锁 +8 档（≈280MHz）**：`main.c` 的 `app_main()` 在 `rg_system_init()` 之后调 `rg_system_set_overclock(8)`，省得每次进 Options 手调；进游戏后仍可在 Options → Overclock 临时改，重启回到 8。实测 280 是这颗 BBPLL 的上限（再往上 PLL 锁不住，MHz 不再增长）。**超频不再改动 frameskip**：`rg_system.c` 里原来那句 `app.frameskip = 1` 已删掉，保留游戏自己的自动跳帧设置。
 
 ---
 

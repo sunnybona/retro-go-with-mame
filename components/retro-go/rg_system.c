@@ -1229,7 +1229,10 @@ void rg_system_set_overclock(int level)
     // ets_update_cpu_frequency(real_mhz);
 #endif
 
-    app.frameskip = 1;
+    /* Overclocking used to force app.frameskip = 1 here (retro-go upstream does
+     * that to absorb the clock-measurement error). Keep the user's frameskip
+     * setting untouched: the emulator's own auto-frameskip still works, it just
+     * isn't switched on behind the user's back. */
 
     overclockLevel = level;
     overclockMhz = real_mhz;
