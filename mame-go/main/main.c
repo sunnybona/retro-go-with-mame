@@ -645,6 +645,12 @@ void app_main(void)
     rg_storage_mkdir(SYSTEM_DIR);
     rg_storage_mkdir(SAVE_DIR);
 
+    /* Lock the CPU to the highest stable BBPLL step on this chip (~280MHz) so
+     * the overclock no longer has to be dialled in from the Options menu on
+     * every boot. Overclock level 8 measured 279MHz here; going further only
+     * saturates the PLL. Also reachable/undoable at runtime via Options. */
+    rg_system_set_overclock(8);
+
     xTaskCreatePinnedToCore(mame_task_entry, "mame", 32 * 1024, NULL, RG_TASK_PRIORITY_5, NULL, 0);
     while (1)
         rg_task_delay(1000);
