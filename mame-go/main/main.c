@@ -355,16 +355,17 @@ static int16_t input_state_cb(unsigned port, unsigned device, unsigned index, un
     else if (is_sf2)
     {
         /* sf2: Button1/2/3 = 轻/中/重拳，Button4/5/6 = 轻/中/重踢。
-         * Default row is the kicks; holding SELECT switches to the punches. */
+         * Default row keeps the kicks on A/START and the light punch on B;
+         * holding SELECT swaps B to the light kick. */
         if (joystick & RG_KEY_SELECT)
         {
-            if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_B; /* LP */
+            if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_X; /* LK */
             if (joystick & RG_KEY_A)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_A; /* MP */
             if (joystick & RG_KEY_START) bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y; /* HP */
         }
         else
         {
-            if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_X; /* LK */
+            if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_B; /* LP */
             if (joystick & RG_KEY_A)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_L; /* MK */
             if (joystick & RG_KEY_START) bits |= 1 << RETRO_DEVICE_ID_JOYPAD_R; /* HK */
         }

@@ -204,9 +204,9 @@ const char *mamego_current_game(void)
 
 **sf2**（`drivers/cps1.c`：Button1/2/3=轻/中/重拳，Button4/5/6=轻/中/重踢）
 
-| 物理键 | 默认（腿档） | MAME | 按住 SELECT（拳档） | MAME |
+| 物理键 | 默认（不按 SELECT） | MAME | 按住 SELECT | MAME |
 |---|---|---|---|---|
-| B | X | LK 轻踢 | B | LP 轻拳 |
+| B | B | LP 轻拳 | X | LK 轻踢 |
 | A | L | MK 中踢 | A | MP 中拳 |
 | START | R | HK 重踢 | Y | HP 重拳 |
 
