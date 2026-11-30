@@ -76,6 +76,16 @@ static int sample_rate                   = 22050;
 static int stereo_enabled                = true;
 
 int game_index = -1;
+
+/* Frontend helper: the short driver name (eg "sf2", "ddragon2") of the game
+ * loaded right now, or "" when nothing is loaded yet.  Lets the app layer pick
+ * a per-game control layout without pulling MAME headers into main/. */
+const char *mamego_current_game(void)
+{
+    if (game_index < 0 || !drivers || !drivers[game_index])
+        return "";
+    return drivers[game_index]->name;
+}
 unsigned short *gp2x_screen15;
 /* Software-framebuffer fast path: when the frontend grants us a buffer of
  * exactly the right size/pitch/format for this frame, point gp2x_screen15

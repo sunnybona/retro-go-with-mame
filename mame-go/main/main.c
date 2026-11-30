@@ -319,30 +319,68 @@ static int16_t input_state_cb(unsigned port, unsigned device, unsigned index, un
     };
 
     int16_t bits = 0;
-    for (size_t i = 0; i < RG_COUNT(map); i++)
-        if (joystick & map[i].rg)
-            bits |= 1 << map[i].retro;
 
-    /* The handheld has only two dedicated action buttons. START doubles as
-     * retro Button3, which is the third MAME button (HP in sf2, the second
-     * punch in ddragon2). Derived here rather than in config.h so that
-     * retro-go's virtual keys (START+SELECT = MENU, START+B = OPTION) keep
-     * matching their source combination exactly. */
-    if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_START))
-        bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y;
+    /* Which action layout to use. The board only has A, B, START and SELECT
+     * for actions, so the three-button / six-button arcade games get an
+     * explicit profile each. Anything else keeps the plain retro mapping. */
+    extern const char *mamego_current_game(void);
+    const char *game = mamego_current_game();
+    bool is_ddragon2 = (strcmp(game, "ddragon2") == 0 || strcmp(game, "ddragon2j") == 0 ||
+                        strcmp(game, "ddragon2u") == 0);
+    bool is_sf2 = (strncmp(game, "sf2", 3) == 0);
 
-    /* Six-button games (sf2 and friends) shift to the kick row while SELECT
-     * is held: B/A/START become Button4/5/6 (LK/MK/HK). SELECT still maps to
-     * coin above and MAME counts a coin only on the press edge, so this
-     * doubles as "press SELECT to insert a credit". */
-    if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_SELECT))
+    /* Directions are identical everywhere. */
+    if (joystick & RG_KEY_UP)    bits |= 1 << RETRO_DEVICE_ID_JOYPAD_UP;
+    if (joystick & RG_KEY_DOWN)  bits |= 1 << RETRO_DEVICE_ID_JOYPAD_DOWN;
+    if (joystick & RG_KEY_LEFT)  bits |= 1 << RETRO_DEVICE_ID_JOYPAD_LEFT;
+    if (joystick & RG_KEY_RIGHT) bits |= 1 << RETRO_DEVICE_ID_JOYPAD_RIGHT;
+
+    /* SELECT is the credit key, and it also carries 1P start so that games
+     * stay startable now that START is an action button. A press is enough:
+     * MAME counts the coin on the edge and holds START for the frame. */
+    if (joystick & RG_KEY_SELECT)
     {
-        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_B))
-            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_X; /* LK */
-        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_A))
-            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_L; /* MK */
+        bits |= 1 << RETRO_DEVICE_ID_JOYPAD_SELECT;
+        bits |= 1 << RETRO_DEVICE_ID_JOYPAD_START;
+    }
+
+    if (is_ddragon2)
+    {
+        /* ddragon2: port2 0x10 = Button1 (左拳), port2 0x20 = Button2 (跳),
+         * port4 0x02 = Button3 (右拳). */
+        if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_B; /* 左拳 */
+        if (joystick & RG_KEY_A)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y; /* 右拳 */
+        if (joystick & RG_KEY_START) bits |= 1 << RETRO_DEVICE_ID_JOYPAD_A; /* 跳 */
+    }
+    else if (is_sf2)
+    {
+        /* sf2: Button1/2/3 = 轻/中/重拳，Button4/5/6 = 轻/中/重踢。
+         * Default row is the kicks; holding SELECT switches to the punches. */
+        if (joystick & RG_KEY_SELECT)
+        {
+            if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_B; /* LP */
+            if (joystick & RG_KEY_A)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_A; /* MP */
+            if (joystick & RG_KEY_START) bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y; /* HP */
+        }
+        else
+        {
+            if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_X; /* LK */
+            if (joystick & RG_KEY_A)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_L; /* MK */
+            if (joystick & RG_KEY_START) bits |= 1 << RETRO_DEVICE_ID_JOYPAD_R; /* HK */
+        }
+    }
+    else
+    {
+        for (size_t i = 0; i < RG_COUNT(map); i++)
+            if (joystick & map[i].rg)
+                bits |= 1 << map[i].retro;
+
+        /* Two-action-button layout: START doubles as Button3, the third MAME
+         * button on most three-button arcade games. Derived here and not in
+         * config.h so that retro-go's virtual keys (START+SELECT = MENU,
+         * START+B = OPTION) keep matching their source combination exactly. */
         if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_START))
-            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_R; /* HK */
+            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y;
     }
 
     if (id == RETRO_DEVICE_ID_JOYPAD_MASK)

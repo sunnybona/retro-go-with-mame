@@ -136,40 +136,88 @@ ILI9341_CMD(0x29);       // Display on
 
 `rg_input.h` 默认映射到 libretro：B→1、A→2、Y→3、X→4，所以 X/Y 在手就能玩三键以上游戏。
 
-### 3.1 只有两个动作键时：START 兼第三键 + SELECT 切踢档
+### 3.1 只有两个动作键时：按游戏分档的按键方案
 
-这台机上 Y/X（GPIO21/1）其实没焊键，实际可用的动作键只有 A、B，遇到三键和六键街机就不够用。解决办法写在 **mame-go 自己**的 `input_state_cb()` 里，不改 config.h —— 原因见下面「为什么不能放在 config.h」。
+这台机上 Y/X（GPIO21/1）其实没焊键，实际可用的动作键只有 A、B，再借 START 和 SELECT。三键/六键街机各有各的打法，所以 `input_state_cb()` 里按**驱动名**分了三套方案，全部写在 **mame-go 自己**的代码里，不改 config.h —— 原因见下面「为什么不能放在 config.h」。
 
-`mame-go/main/main.c`，在 `bits` 累加完之后加两段：
+先给核心补一个查询接口，`mame2000/src/libretro/libretro.c` 里 `game_index` 定义之后：
 
 ```c
-    /* 两个动作键的板子：START 兼任 retro Button3（sf2 的 HP、ddragon2 的右拳） */
-    if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_START))
-        bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y;
+int game_index = -1;
 
-    /* 六键游戏：按住 SELECT 时 B/A/START 变成三个踢键 */
-    if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_SELECT))
+/* 当前载入游戏的驱动短名（eg "sf2"、"ddragon2"），未载入时返回 "" */
+const char *mamego_current_game(void)
+{
+    if (game_index < 0 || !drivers || !drivers[game_index])
+        return "";
+    return drivers[game_index]->name;
+}
+```
+
+然后 `mame-go/main/main.c` 的 `input_state_cb()`：方向键统一照旧，**SELECT 同时发投币和 1P START**（因为 START 被征用成动作键了，开局得靠 SELECT 投币+开始），之后按游戏分档：
+
+```c
+    if (joystick & RG_KEY_SELECT)
     {
-        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_B))
-            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_X;   /* LK */
-        if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_A))
-            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_L;   /* MK */
+        bits |= 1 << RETRO_DEVICE_ID_JOYPAD_SELECT;   /* coin */
+        bits |= 1 << RETRO_DEVICE_ID_JOYPAD_START;    /* 1P start */
+    }
+
+    if (is_ddragon2)          /* "ddragon2"/"ddragon2j"/"ddragon2u" */
+    {
+        if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_B; /* 左拳 */
+        if (joystick & RG_KEY_A)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y; /* 右拳 */
+        if (joystick & RG_KEY_START) bits |= 1 << RETRO_DEVICE_ID_JOYPAD_A; /* 跳 */
+    }
+    else if (is_sf2)          /* 驱动名前缀 "sf2" */
+    {
+        if (joystick & RG_KEY_SELECT)   /* 按住 SELECT = 拳档 */
+        {
+            if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_B; /* LP */
+            if (joystick & RG_KEY_A)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_A; /* MP */
+            if (joystick & RG_KEY_START) bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y; /* HP */
+        }
+        else                            /* 默认 = 腿档 */
+        {
+            if (joystick & RG_KEY_B)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_X; /* LK */
+            if (joystick & RG_KEY_A)     bits |= 1 << RETRO_DEVICE_ID_JOYPAD_L; /* MK */
+            if (joystick & RG_KEY_START) bits |= 1 << RETRO_DEVICE_ID_JOYPAD_R; /* HK */
+        }
+    }
+    else                      /* 其它游戏：原样映射，START 兼任 Button3 */
+    {
+        for (...map...) bits |= ...;
         if (bits & (1 << RETRO_DEVICE_ID_JOYPAD_START))
-            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_R;   /* HK */
+            bits |= 1 << RETRO_DEVICE_ID_JOYPAD_Y;
     }
 ```
 
-由此得到的键位：
+三套键位：
 
-| 操作 | 拳档（默认） | 踢档（按住 SELECT） |
-|---|---|---|
-| B | 轻拳 LP（sf2）、左拳（ddragon2） | 轻踢 LK |
-| A | 中拳 MP（sf2）、踢（ddragon2） | 中踢 MK |
-| START | 重拳 HP | 重踢 HK |
+**ddragon2**（`drivers/ddragon2.c`：port2 0x10=Button1、port2 0x20=Button2、port4 0x02=Button3）
 
-- ddragon2 的第三键是 `IPT_BUTTON3`（`drivers/ddragon2.c` 的 port4 0x02），对应 retro **Y**，所以 START 兼任 Y 就补上了右拳；`IPT_BUTTON4` 它根本不用，别把 X 当右拳。
-- SELECT 原本就是投币键（`main.c` 把 `RG_KEY_SELECT` 映射到 `RETRO_DEVICE_ID_JOYPAD_SELECT`，注释 `/* coin */`）。MAME 的投币只在按下边沿计一次，所以「按一下 SELECT 投一枚币，按住 SELECT 进踢档」可以共存，不会无限投币。
-- sf2 的 DIP 里有 Free Play，但 mame2000 只暴露 frameskip / sample rate 等 core option，没有 DIP 入口，投币还是得靠 SELECT。
+| 物理键 | retro | MAME | 动作 |
+|---|---|---|---|
+| B | B | Button1 | 左拳 |
+| A | Y | Button3 | 右拳 |
+| START | A | Button2 | 跳 |
+
+**sf2**（`drivers/cps1.c`：Button1/2/3=轻/中/重拳，Button4/5/6=轻/中/重踢）
+
+| 物理键 | 默认（腿档） | MAME | 按住 SELECT（拳档） | MAME |
+|---|---|---|---|---|
+| B | X | LK 轻踢 | B | LP 轻拳 |
+| A | L | MK 中踢 | A | MP 中拳 |
+| START | R | HK 重踢 | Y | HP 重拳 |
+
+**其它游戏**：B/A/Y/X/L/R 原样透传，START 同时兼 Button3（多数三键街机的第三键）。
+
+几个必须知道的点：
+
+- ddragon2 的第三键是 **`IPT_BUTTON3`**（port4 0x02），对应 retro **Y**；`IPT_BUTTON4` 它根本不用，别把 X 当右拳
+- START 被征用后，**投币和开局都靠 SELECT**：`RG_KEY_SELECT` → `RETRO_DEVICE_ID_JOYPAD_SELECT`（coin）+ `RETRO_DEVICE_ID_JOYPAD_START`（1P start）。MAME 的投币只在按下边沿计一次，所以按一下 = 投一枚币 + 短按 START，不会无限投币
+- 判定用的是驱动名而不是文件名：`game_index` 由 `mamego_pick_driver()` 选出来，改名 zip 也不会错档
+- sf2 的 DIP 里有 Free Play，但 mame2000 只暴露 frameskip / sample rate 等 core option，没有 DIP 入口，投币还是得靠 SELECT
 
 **为什么不能放在 config.h**：`rg_input.c` 的虚拟键判定是 `if (state == keymap_virt[i].src) state = keymap_virt[i].key;` —— 完全相等、且是覆盖赋值。若用「同一 GPIO 登记两条」把 START 也登记成 Y，按下 START 后 state 就变成 `START|Y`，`START|SELECT`（MENU）和 `START|B`（OPTION）两个组合永远匹配不上，游戏内菜单直接打不开。同理也别用 `VIRT_MAP` 做组合键：一按方向键组合就不成立。
 
@@ -449,7 +497,7 @@ mame-go 用的是 **MAME 0.37b5**（mame2000-libretro 子集）的 ROM 集。核
 
 ## 11. 还没解决 / 已知限制
 
-- **三键游戏缺第三键**：`config.h` 里 X/Y 其实已经接上了（GPIO21 / GPIO1），如果某台机器没焊这两个键，就只能靠 `VIRT_MAP` 拼。
+- **三键/六键全靠借键**：这台机的实体动作键只有 A、B，`config.h` 里的 X/Y（GPIO1/GPIO21）没焊。所以按游戏分档：ddragon2 用 START 当跳、sf2 用 SELECT 切拳/腿（详见 3.1），投币+开局统一走 SELECT。想 6 键独占就把这两个空闲 GPIO 改成 `RG_KEY_L` / `RG_KEY_R` 焊上实体键。
 - **Neo Geo 首次载入慢**：`mamego_neospr.c` 会把 C ROM 转成 SD 上的 `<game>_gfx<n>.spr`，采样转成 `.pcm`，只在第一次做。kof98 这种是 64MB 精灵 + 16MB 采样 ≈ 82MB 写卡，慢卡十几分钟；期间屏幕是停的，串口只有 `neospr: converting …`。
 - **kof98 这类大游戏会卡**：程序区 5MB 必须在 PSRAM，8MB PSRAM 剩下给精灵分页缓存的最多 1～3MB，读卡补页会掉帧。
 - **`partition.csv` 是 dummy**：只为让 esp-idf 构建不报错，真正的表由 `rg_tool.py` + `tools/mkfw.py` 生成。
@@ -472,4 +520,6 @@ mame-go/components/mame2000/mamego_driver.c             重生成的驱动表
 mame-go/components/mame2000/src/cpu/m6809/*             新增（M6809/HD6309 核）
 mame-go/components/mame2000/src/drivers/ddragon2.c      新增（裁剪驱动）
 mame-go/components/mame2000/src/vidhrdw/ddragon.c       新增（ddragon 视频）
+mame-go/components/mame2000/src/libretro/libretro.c      mamego_current_game() 查询接口
+mame-go/main/main.c                                     input_state_cb() 按游戏分档按键
 ```
