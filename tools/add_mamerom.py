@@ -92,7 +92,14 @@ def main():
         raise SystemExit("ERROR: size must be a multiple of 4 KB")
 
     def esptool(*a):
-        return run([args.python, args.esptool, "--port", args.port, "--baud", str(args.baud), *a])
+        # ESPTOOL_PY may be a standalone script; a bare "esptool" is the IDF
+        # module and must be launched as "python -m esptool".
+        tool = args.esptool
+        if tool.endswith(".py") or os.sep in tool or "/" in tool:
+            base = [args.python, tool]
+        else:
+            base = [args.python, "-m", tool]
+        return run([*base, "--port", args.port, "--baud", str(args.baud), *a])
 
     out = esptool("flash_id")
     flash_mb = None

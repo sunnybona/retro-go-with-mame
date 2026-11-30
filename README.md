@@ -493,6 +493,20 @@ mame-go 用的是 **MAME 0.37b5**（mame2000-libretro 子集）的 ROM 集。核
 | sf2 | 23（zip 里另有 2 个垃圾条目可删） | gfx 6MB | 必须 8MB mamerom |
 | ddragon2 | 18 | 全部 <1MB | 2MB app 分区直接跑，走 PSRAM |
 
+### 10.1 性能基线（实机日志，sf2，8MB mamerom + 278MHz）
+
+```
+cps1: PSRAM 4205 KB free (largest 4096) for 6144 KB of tiles: flash
+cps1: 6144 KB of tiles streamed to flash
+mem after regions to flash: internal 89 KB, PSRAM 5171 KB
+Overclock level 8 applied: 278Mhz
+```
+
+- 6MB 图块整块落 `mamerom`，PSRAM 剩 ~2.3MB，存储层不再是瓶颈
+- 音频板（Z80 + YM2151 + OKI）跑在 core 2
+- 稳定帧率 **36～43fps**，`BUSY:100%`，单帧拆分约 **S≈25ms / R≈12ms**
+- 结论：R 段大头是 320×240×2B=153KB 的 SPI 刷屏（80MHz 理论下限 ~15ms，改不了）；S 段是 68000 跑 10MHz CPS1 的真实成本。这台机的 sf2 天花板就是 40fps 左右，改善只能靠固定 frameskip 2～3、关 Filter、Scaling 用 Cropped；要 60fps 得换平台。
+
 ---
 
 ## 11. 还没解决 / 已知限制
@@ -502,7 +516,7 @@ mame-go 用的是 **MAME 0.37b5**（mame2000-libretro 子集）的 ROM 集。核
 - **kof98 这类大游戏会卡**：程序区 5MB 必须在 PSRAM，8MB PSRAM 剩下给精灵分页缓存的最多 1～3MB，读卡补页会掉帧。
 - **`partition.csv` 是 dummy**：只为让 esp-idf 构建不报错，真正的表由 `rg_tool.py` + `tools/mkfw.py` 生成。
 - **超频档位已扩到 -8～+40**（`rg_system.c` 的 S3 分支，`OC_MAX_LEVEL 40`，`OC_DIV7_MULTIPLIER` 仍是 1）。实测每档约 +5MHz：+8≈279MHz、+16≈320MHz、+24≈360MHz。>320MHz 属于超规格，典型表现是 PSRAM 读错、花屏、直接 panic，试验时一档一档加，看到异常就退回。超频后串口日志可能乱码（S3 分支没改 UART 波特率），判断问题请回到 0 档。
-- **mame-go 开机自动锁 +8 档（≈280MHz）**：`main.c` 的 `app_main()` 在 `rg_system_init()` 之后调 `rg_system_set_overclock(8)`，省得每次进 Options 手调；进游戏后仍可在 Options → Overclock 临时改，重启回到 8。实测 280 是这颗 BBPLL 的上限（再往上 PLL 锁不住，MHz 不再增长）。**实机验证：+8 档、去掉 frameskip 干预后长时间运行稳定，速度有可感提升。****超频不再改动 frameskip**：`rg_system.c` 里原来那句 `app.frameskip = 1` 已删掉，保留游戏自己的自动跳帧设置。
+- **mame-go 开机自动锁 +8 档（≈280MHz）**：`main.c` 的 `app_main()` 在 `rg_system_init()` 之后调 `rg_system_set_overclock(8)`，省得每次进 Options 手调；进游戏后仍可在 Options → Overclock 临时改，重启回到 8。实测 280 是这颗 BBPLL 的上限（再往上 PLL 锁不住，MHz 不再增长）。**实机验证：+8 档、去掉 frameskip 干预后长时间运行稳定，速度有可感提升。** **超频不再改动 frameskip**：`rg_system.c` 里原来那句 `app.frameskip = 1` 已删掉，保留游戏自己的自动跳帧设置。
 
 ---
 
