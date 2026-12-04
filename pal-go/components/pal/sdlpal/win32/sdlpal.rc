@@ -1,0 +1,571 @@
+// Microsoft Visual C++ generated resource script.
+//
+#include "resource.h"
+#include "defines.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "windows.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// LANG_NEUTRAL resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_NEU)
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+#pragma code_page(936)
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_LAUNCHER DIALOGEX 0, 0, 405, 318
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "SDL PAL Launcher"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "&Launch game",IDOK,177,297,50,14
+    PUSHBUTTON      "E&xit",IDCANCEL,7,297,50,14
+    LTEXT           "Game resource path:",IDC_STATIC,14,10,68,8
+    EDITTEXT        IDC_GAMEPATH,84,7,256,14,ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "CD source:",IDC_STATIC,18,227,36,8
+    GROUPBOX        "Font && Language",IDC_STATIC,7,25,391,50
+    GROUPBOX        "Display",IDC_STATIC,7,115,391,88
+    CONTROL         "&Keep aspect ratio",IDC_ASPECTRATIO,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,90,129,72,10
+    LTEXT           "BGM source:",IDC_STATIC,14,246,41,8
+    CONTROL         "&Full screen start",IDC_FULLSCREEN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,129,67,10
+    EDITTEXT        IDC_MSGFILE,84,56,256,14,ES_AUTOHSCROLL | ES_READONLY
+    GROUPBOX        "Audio",IDC_STATIC,7,208,391,85
+    COMBOBOX        IDC_CD,57,224,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_BGM,57,244,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Core:",IDC_STATIC,121,227,19,8
+    COMBOBOX        IDC_OPL_CORE,142,224,44,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "S&tereo",IDC_STEREO,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,271,246,34,10
+    PUSHBUTTON      "&Default",IDC_DEFAULT,348,297,50,14
+    CONTROL         "Surr&ound",IDC_SURROUNDOPL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,217,246,42,10
+    LTEXT           "Sample rate:",IDC_STATIC,308,227,42,8
+    EDITTEXT        IDC_SAMPLERATE,351,224,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Sample rate:",IDC_STATIC,121,247,42,8
+    EDITTEXT        IDC_OPLSR,167,244,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Buffer size:",IDC_STATIC,311,247,38,8
+    EDITTEXT        IDC_AUDIOBUFFER,351,244,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    PUSHBUTTON      "&Browse",IDC_BRGAME,348,7,50,14
+    CONTROL         "Localization file:",IDC_USEMSGFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,59,66,8
+    CONTROL         "Enable &touch overlay",IDC_TOUCHOVERLAY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,170,147,80,10
+    LTEXT           "Quality:",IDC_STATIC,14,266,26,8
+    LTEXT           "Low                              High",IDC_STATIC,31,280,88,8
+    CONTROL         "",IDC_QUALITY,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,43,265,60,15
+    LTEXT           "Music volume:",IDC_STATIC,118,266,46,8
+    LTEXT           "Low                                      High",IDC_STATIC,153,280,104,8
+    CONTROL         "",IDC_MUSICVOLUME,"msctls_trackbar32",WS_TABSTOP,165,265,80,15
+    LTEXT           "Sound volume:",IDC_STATIC,256,267,48,8
+    LTEXT           "Low                                      High",IDC_STATIC,291,280,104,8
+    CONTROL         "",IDC_SOUNDVOLUME,"msctls_trackbar32",WS_TABSTOP,303,266,80,15
+    EDITTEXT        IDC_FONTFILE,84,38,256,14,ES_AUTOHSCROLL | ES_READONLY
+    CONTROL         "Font file:",IDC_USEFONTFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,41,66,8
+    GROUPBOX        "Logging",IDC_STATIC,7,80,391,30
+    LTEXT           "Log level:",IDC_STATIC,14,95,32,8
+    COMBOBOX        IDC_LOGLEVEL,46,92,61,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Log file:",IDC_USELOGFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,95,40,8
+    EDITTEXT        IDC_LOGFILE,160,92,180,14,ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "&Browse",IDC_BRFONT,348,38,50,14,WS_DISABLED
+    PUSHBUTTON      "&Browse",IDC_BRMSG,348,56,50,14,WS_DISABLED
+    PUSHBUTTON      "&Browse",IDC_BRLOG,348,92,50,14,WS_DISABLED
+    CONTROL         "Enable A&VI animation",IDC_ENABLEAVI,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,170,129,77,10
+    GROUPBOX        "OPL",IDC_STATIC,114,213,150,50
+    LTEXT           "Chip:",IDC_STATIC,197,227,18,8
+    COMBOBOX        IDC_OPL_CHIP,217,224,40,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Enable &GLSL",IDC_GLSL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,147,55,10
+    CONTROL         "Enable &HDR",IDC_HDR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,90,147,53,10
+    EDITTEXT        IDC_SHADERFILE,69,165,270,14,ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "&Browse",IDC_BRSHADER,348,165,50,14,WS_DISABLED
+    CONTROL         "Enable G&PU",IDC_GPU,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,185,55,10
+    LTEXT           "Filte&r:",IDC_STATIC,90,186,24,8
+    COMBOBOX        IDC_FILTER,116,183,60,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Shader code:",IDC_STATIC,14,168,50,8
+    LTEXT           "Texture size:",IDC_STATIC,275,148,45,8
+    EDITTEXT        IDC_TEXTUREWIDTH,320,145,30,14,ES_AUTOHSCROLL | ES_NUMBER
+    EDITTEXT        IDC_TEXTUREHEIGHT,360,145,31,14,ES_AUTOHSCROLL | ES_NUMBER
+    CTEXT           "X",IDC_STATIC,350,148,10,8
+    LTEXT           "Window size:",IDC_STATIC,275,130,45,8
+    CTEXT           "X",IDC_STATIC,350,130,10,8
+    EDITTEXT        IDC_WINDOWWIDTH,320,127,30,14,ES_AUTOHSCROLL | ES_NUMBER
+    EDITTEXT        IDC_WINDOWHEIGHT,360,127,31,14,ES_AUTOHSCROLL | ES_NUMBER
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO
+BEGIN
+    IDD_LAUNCHER, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 398
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 311
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// AFX_DIALOG_LAYOUT
+//
+
+IDD_LAUNCHER AFX_DIALOG_LAYOUT
+BEGIN
+    0
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// RT_MANIFEST
+//
+
+APP_MANIFEST            RT_MANIFEST             "Application.manifest"
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_SDLPAL              ICON                    "../sdlpal.ico"
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 2,0,0,1
+ PRODUCTVERSION 2,0,0,1
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "SDLPAL Team"
+            VALUE "FileDescription", "SDLPAL Main executable"
+            VALUE "FileVersion", "2.0.0.1"
+            VALUE "InternalName", "sdlpal.exe"
+            VALUE "LegalCopyright", "Copyright (C) SDLPAL Team 2009 - 2018"
+            VALUE "OriginalFilename", "sdlpal.exe"
+            VALUE "ProductName", "SDL PAL"
+            VALUE "ProductVersion", "2.0.0.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE
+BEGIN
+    IDS_CONFIRM             "Confirm"
+END
+
+STRINGTABLE
+BEGIN
+    IDC_BRGAME              "Open game resource folder"
+    IDC_BRMSG               "Select customized game message file"
+END
+
+STRINGTABLE
+BEGIN
+    IDC_MSGFILE             "SDLPal localization file (*." PAL_LOCALIZATION_EXT ")|*." PAL_LOCALIZATION_EXT "|All files (*.*)|*.*||"
+    IDC_LOGLEVEL            "Verbose;Debug;Informational;Warning;Error;Fatal"
+    IDC_BRFONT              "Select customized font file"
+    IDC_FONTFILE            "Font file (*.bdf)|*.bdf|All files (*.*)|*.*||"
+END
+
+STRINGTABLE
+BEGIN
+    IDC_BRLOG               "Select file to record logs"
+    IDC_LOGFILE             "Log file (*.log, *.txt)|*.log;*.txt|All files (*.*)|*.*||"
+    IDC_BRSHADER            "Select shader code file"
+    IDC_SHADERFILE          "GLSLP meta-shaders file(*.glslp)|*.glslp|GLSL shader code file(*.glsl)|*.glsl|All files (*.*)|*.*||"
+END
+
+#endif    // LANG_NEUTRAL resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////
+// GBK resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_CHS)
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+#pragma code_page(936)
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_LAUNCHER DIALOGEX 0, 0, 405, 318
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "SDL PAL 启动器"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "启动游戏(&L)",IDOK,177,297,50,14
+    PUSHBUTTON      "退出(&X)",IDCANCEL,7,297,50,14
+    LTEXT           "游戏资源目录：",IDC_STATIC,14,10,56,8
+    EDITTEXT        IDC_GAMEPATH,70,7,270,14,ES_AUTOHSCROLL | ES_READONLY
+    GROUPBOX        "字体及语言设置",IDC_STATIC,7,25,391,50
+    GROUPBOX        "显示设置",IDC_STATIC,7,115,391,88
+    CONTROL         "保持纵横比(&K)",IDC_ASPECTRATIO,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,100,129,65,10
+    CONTROL         "全屏启动游戏(&F)",IDC_FULLSCREEN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,129,73,10
+    EDITTEXT        IDC_MSGFILE,70,56,270,14,ES_AUTOHSCROLL | ES_READONLY
+    GROUPBOX        "音频设置",IDC_STATIC,7,208,391,85
+    PUSHBUTTON      "默认设置(&D)",IDC_DEFAULT,348,297,50,14
+    PUSHBUTTON      "浏览(&B)",IDC_BRGAME,348,7,50,14
+    CONTROL         "语言文件：",IDC_USEMSGFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,59,56,8
+    CONTROL         "启用触屏辅助(&T)",IDC_TOUCHOVERLAY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,170,147,73,10
+    LTEXT           "音频质量：",IDC_STATIC,14,266,41,8
+    LTEXT           "低                              高",IDC_STATIC,47,280,77,8
+    CONTROL         "",IDC_QUALITY,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,55,265,60,15
+    LTEXT           "音乐音量：",IDC_STATIC,131,266,41,8
+    CONTROL         "",IDC_MUSICVOLUME,"msctls_trackbar32",WS_TABSTOP,172,265,80,15
+    LTEXT           "低                                      高",IDC_STATIC,165,280,93,8
+    LTEXT           "音效音量：",IDC_STATIC,266,267,41,8
+    CONTROL         "",IDC_SOUNDVOLUME,"msctls_trackbar32",WS_TABSTOP,307,266,80,15
+    LTEXT           "低                                      高",IDC_STATIC,300,280,93,8
+    EDITTEXT        IDC_FONTFILE,70,38,270,14,ES_AUTOHSCROLL | ES_READONLY
+    CONTROL         "字体文件：",IDC_USEFONTFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,41,56,8
+    GROUPBOX        "日志记录设置",IDC_STATIC,7,80,391,30
+    LTEXT           "记录级别：",IDC_STATIC,14,95,41,8
+    COMBOBOX        IDC_LOGLEVEL,57,92,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "记录到文件：",IDC_USELOGFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,95,55,8
+    EDITTEXT        IDC_LOGFILE,175,92,165,14,ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "浏览(&B)",IDC_BRFONT,348,38,50,14,WS_DISABLED
+    PUSHBUTTON      "浏览(&B)",IDC_BRMSG,348,56,50,14,WS_DISABLED
+    PUSHBUTTON      "浏览(&B)",IDC_BRLOG,348,92,50,14,WS_DISABLED
+    CONTROL         "启用 AVI 过场动画(&V)",IDC_ENABLEAVI,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,170,129,86,10
+    LTEXT           "CD 源：",IDC_STATIC,17,228,28,8
+    LTEXT           "BGM 源：",IDC_STATIC,12,248,33,8
+    COMBOBOX        IDC_CD,45,225,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_BGM,45,245,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "核心：",IDC_STATIC,104,228,25,8
+    COMBOBOX        IDC_OPL_CORE,129,225,44,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "立体声(&T)",IDC_STEREO,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,257,227,46,10
+    CONTROL         "环绕声(&O)",IDC_SURROUNDOPL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,193,246,51,10
+    LTEXT           "采样率：",IDC_STATIC,318,228,32,8
+    EDITTEXT        IDC_SAMPLERATE,351,225,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "采样率：",IDC_STATIC,104,246,32,8
+    EDITTEXT        IDC_OPLSR,137,243,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "缓冲区尺寸：",IDC_STATIC,302,246,48,8
+    EDITTEXT        IDC_AUDIOBUFFER,351,243,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    GROUPBOX        "OPL",IDC_STATIC,100,213,152,50
+    COMBOBOX        IDC_OPL_CHIP,208,225,40,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "芯片：",IDC_STATIC,182,228,24,8
+    CONTROL         "启用 GLSL (&G)",IDC_GLSL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,147,61,10
+    CONTROL         "启用 HDR (&H)",IDC_HDR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,100,147,60,10
+    LTEXT           "纹理尺寸：",IDC_STATIC,280,148,40,8
+    EDITTEXT        IDC_TEXTUREWIDTH,320,145,30,14,ES_AUTOHSCROLL | ES_NUMBER
+    EDITTEXT        IDC_TEXTUREHEIGHT,360,145,31,14,ES_AUTOHSCROLL | ES_NUMBER
+    CTEXT           "X",IDC_STATIC,350,148,10,8
+    EDITTEXT        IDC_SHADERFILE,69,165,270,14,ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "浏览(&B)",IDC_BRSHADER,348,165,50,14,WS_DISABLED
+    CONTROL         "启用 GPU (&P)",IDC_GPU,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,185,61,10
+    LTEXT           "滤镜(&R)：",IDC_STATIC,100,186,34,8
+    COMBOBOX        IDC_FILTER,136,183,60,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "着色器代码：",IDC_STATIC,14,168,50,8
+    LTEXT           "窗口尺寸：",IDC_STATIC,280,130,40,8
+    CTEXT           "X",IDC_STATIC,350,130,10,8
+    EDITTEXT        IDC_WINDOWWIDTH,320,127,30,14,ES_AUTOHSCROLL | ES_NUMBER
+    EDITTEXT        IDC_WINDOWHEIGHT,360,127,31,14,ES_AUTOHSCROLL | ES_NUMBER
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO
+BEGIN
+    IDD_LAUNCHER, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 398
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 311
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// AFX_DIALOG_LAYOUT
+//
+
+IDD_LAUNCHER AFX_DIALOG_LAYOUT
+BEGIN
+    0
+END
+
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE 
+BEGIN
+    "#include ""windows.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE
+BEGIN
+    IDS_CONFIRM             "确认"
+END
+
+STRINGTABLE
+BEGIN
+    IDC_BRGAME              "打开游戏资源文件夹"
+    IDC_BRMSG               "选择自定义游戏语言文件"
+END
+
+STRINGTABLE
+BEGIN
+    IDC_MSGFILE             "本地化语言文件(*." PAL_LOCALIZATION_EXT ")|*." PAL_LOCALIZATION_EXT "|所有文件 (*.*)|*.*||"
+    IDC_LOGLEVEL            "详细信息;调试信息;运行信息;普通警告;严重错误;致命错误"
+    IDC_BRFONT              "选择自定义字体文件"
+    IDC_FONTFILE            "字体文件(*.bdf)|*.bdf|所有文件 (*.*)|*.*||"
+END
+
+STRINGTABLE
+BEGIN
+    IDC_BRLOG               "选择用于日志记录的文件"
+    IDC_LOGFILE             "日志文件(*.log, *.txt)|*.log;*.txt|所有文件 (*.*)|*.*||"
+    IDC_BRSHADER            "选择滤镜"
+    IDC_SHADERFILE          "特效定义文件(*.glslp)|*.glslp|着色器代码文件(*.glsl)|*.glsl|所有文件 (*.*)|*.*||"
+END
+
+#endif    // GBK resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////
+// BIG5 resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_CHT)
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL
+#pragma code_page(950)
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_LAUNCHER DIALOGEX 0, 0, 405, 318
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "SDL PAL 币笆竟"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "币笆笴栏(&L)",IDOK,177,297,50,14
+    PUSHBUTTON      "癶(&X)",IDCANCEL,7,297,50,14
+    LTEXT           "笴栏戈方郎Ж",IDC_STATIC,14,10,57,8
+    EDITTEXT        IDC_GAMEPATH,70,7,270,14,ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "CD 方",IDC_STATIC,17,228,28,8
+    GROUPBOX        "砰の粂ē砞﹚",IDC_STATIC,7,25,391,50
+    GROUPBOX        "陪ボ砞﹚",IDC_STATIC,7,115,391,88
+    CONTROL         "玂羇绢ゑ(&K)",IDC_ASPECTRATIO,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,100,129,65,10
+    LTEXT           "BGM 方",IDC_STATIC,12,248,33,8
+    CONTROL         "币笆笴栏(&F)",IDC_FULLSCREEN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,129,73,10
+    EDITTEXT        IDC_MSGFILE,70,56,270,14,ES_AUTOHSCROLL | ES_READONLY
+    GROUPBOX        "癟砞﹚",IDC_STATIC,7,208,391,85
+    COMBOBOX        IDC_CD,45,225,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_BGM,45,245,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "み",IDC_STATIC,104,228,25,8
+    COMBOBOX        IDC_OPL_CORE,129,225,44,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "ミ砰羘(&T)",IDC_STEREO,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,257,227,46,10
+    PUSHBUTTON      "纐粄砞﹚(&D)",IDC_DEFAULT,348,297,50,14
+    CONTROL         "吏露羘(&O)",IDC_SURROUNDOPL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,193,246,51,10
+    LTEXT           "妓硉瞯",IDC_STATIC,310,228,40,8
+    EDITTEXT        IDC_SAMPLERATE,351,225,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "妓硉瞯",IDC_STATIC,104,246,40,8
+    EDITTEXT        IDC_OPLSR,143,243,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "癟珇借",IDC_STATIC,14,266,41,8
+    CONTROL         "",IDC_QUALITY,"msctls_trackbar32",TBS_AUTOTICKS | WS_TABSTOP,55,265,60,15
+    LTEXT           "絯侥跋へ",IDC_STATIC,302,246,48,8
+    EDITTEXT        IDC_AUDIOBUFFER,351,243,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    PUSHBUTTON      "聅凝(&B)",IDC_BRGAME,348,7,50,14
+    CONTROL         "璹粂ē郎",IDC_USEMSGFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,59,56,8
+    CONTROL         "币ノ牟徊(&T)",IDC_TOUCHOVERLAY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,170,147,73,10
+    LTEXT           "                              蔼",IDC_STATIC,47,280,77,8
+    LTEXT           "贾秖",IDC_STATIC,131,266,41,8
+    CONTROL         "",IDC_MUSICVOLUME,"msctls_trackbar32",WS_TABSTOP,172,265,80,15
+    LTEXT           "                                      蔼",IDC_STATIC,165,280,93,8
+    LTEXT           "秖",IDC_STATIC,266,267,41,8
+    CONTROL         "",IDC_SOUNDVOLUME,"msctls_trackbar32",WS_TABSTOP,307,266,80,15
+    LTEXT           "                                      蔼",IDC_STATIC,300,280,93,8
+    EDITTEXT        IDC_FONTFILE,70,38,270,14,ES_AUTOHSCROLL | ES_READONLY
+    CONTROL         "璹砰郎",IDC_USEFONTFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,41,56,8
+    GROUPBOX        "ら粁癘魁砞﹚",IDC_STATIC,7,80,391,30
+    LTEXT           "癘魁",IDC_STATIC,14,95,41,8
+    COMBOBOX        IDC_LOGLEVEL,57,92,48,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "癘魁郎",IDC_USELOGFILE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,95,50,8
+    EDITTEXT        IDC_LOGFILE,170,92,170,14,ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "聅凝(&B)",IDC_BRFONT,348,38,50,14,WS_DISABLED
+    PUSHBUTTON      "聅凝(&B)",IDC_BRMSG,348,56,50,14,WS_DISABLED
+    PUSHBUTTON      "聅凝(&B)",IDC_BRLOG,348,92,50,14,WS_DISABLED
+    CONTROL         "币ノ AVI 筁初笆礶(&V)",IDC_ENABLEAVI,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,170,129,85,10
+    GROUPBOX        "OPL",IDC_STATIC,100,213,152,50
+    LTEXT           "垂",IDC_STATIC,182,228,24,8
+    COMBOBOX        IDC_OPL_CHIP,208,225,40,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "币ノ GLSL (&G)",IDC_GLSL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,147,61,10
+    CONTROL         "币ノ HDR (&H)",IDC_HDR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,100,147,60,10
+    EDITTEXT        IDC_SHADERFILE,69,165,270,14,ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "聅凝(&B)",IDC_BRSHADER,348,165,50,14,WS_DISABLED
+    CONTROL         "币ノ GPU (&P)",IDC_GPU,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,185,61,10
+    LTEXT           "耾描(&R)",IDC_STATIC,100,186,34,8
+    COMBOBOX        IDC_FILTER,136,183,60,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "帝︹竟絏",IDC_STATIC,14,168,50,8
+    LTEXT           "瞶へ",IDC_STATIC,280,148,40,8
+    EDITTEXT        IDC_TEXTUREWIDTH,320,145,30,14,ES_AUTOHSCROLL | ES_NUMBER
+    EDITTEXT        IDC_TEXTUREHEIGHT,360,145,31,14,ES_AUTOHSCROLL | ES_NUMBER
+    CTEXT           "X",IDC_STATIC,350,148,10,8
+    LTEXT           "跌怠へ",IDC_STATIC,280,130,40,8
+    CTEXT           "X",IDC_STATIC,350,130,10,8
+    EDITTEXT        IDC_WINDOWWIDTH,320,127,30,14,ES_AUTOHSCROLL | ES_NUMBER
+    EDITTEXT        IDC_WINDOWHEIGHT,360,127,31,14,ES_AUTOHSCROLL | ES_NUMBER
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO
+BEGIN
+    IDD_LAUNCHER, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 398
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 311
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// AFX_DIALOG_LAYOUT
+//
+
+IDD_LAUNCHER AFX_DIALOG_LAYOUT
+BEGIN
+    0
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE
+BEGIN
+    IDS_CONFIRM             "絋粄"
+END
+
+STRINGTABLE
+BEGIN
+    IDC_BRGAME              "ゴ秨笴栏戈方郎Ж"
+    IDC_BRMSG               "匡拒璹粂ē郎"
+END
+
+STRINGTABLE
+BEGIN
+    IDC_MSGFILE             "セて粂ē郎(*." PAL_LOCALIZATION_EXT ")|*." PAL_LOCALIZATION_EXT "|┮Τ郎 (*.*)|*.*||"
+    IDC_LOGLEVEL            "冈灿獺;秸刚獺;笲︽獺;炊硄牡;腨岿粇;璓㏑岿粇"
+    IDC_BRFONT              "匡拒璹砰郎"
+    IDC_FONTFILE            "砰郎(*.bdf)|*.bdf|┮Τ郎 (*.*)|*.*||"
+END
+
+STRINGTABLE
+BEGIN
+    IDC_BRLOG               "匡拒ノら粁癘魁郎"
+    IDC_LOGFILE             "ら粁郎(*.log, *.txt)|*.log;*.txt|┮Τ郎 (*.*)|*.*||"
+    IDC_BRSHADER            "匡拒耾描"
+    IDC_SHADERFILE          "疭﹚竡郎(*.glslp)|*.glslp|帝︹竟絏郎(*.glsl)|*.glsl|┮Τ郎 (*.*)|*.*||"
+END
+
+#endif    // BIG5 resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+
