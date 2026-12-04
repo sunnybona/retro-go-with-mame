@@ -1,196 +1,336 @@
-# Table of contents
-- [Description](#description)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Issues](#issues)
-- [Development](#development)
-- [Acknowledgements](#acknowledgements)
-- [License](#license)
+# Retro-Go on a 44-pin ESP32-S3 handheld
 
-# Description
-Retro-Go is a firmware to play retro games on ESP32-based devices (officially supported are
-ODROID-GO and MRGC-G32, check [this list for other devices](components/retro-go/README.md)).
-The project consists of a launcher and half a dozen applications that have been heavily
-optimized to reduce their cpu, memory, and flash needs without reducing compatibility!
+A pocket handheld built around a **44-pin ESP32-S3 N16R8 core board**, a 2.4"
+320x240 ST7789 panel, an I2S DAC amp, a micro SD slot and a 15-key pad. This
+branch of [retro-go](https://github.com/DynaMight1124/retro-go) turns that pile
+of parts into a working retro handheld and adds two things the upstream
+`esp32-s3-devkit` target does not have:
 
-### Supported systems:
-- Nintendo: **NES, SNES (slow), Gameboy, Gameboy Color, Game & Watch**
-- Sega: **SG-1000, Master System, Mega Drive / Genesis, Game Gear**
-- Coleco: **Colecovision**
-- NEC: **PC Engine**
-- Atari: **Lynx**
-- Others: **DOOM** (including mods!)
+* **Sword and Fairy / 仙剑奇侠传 98 柔情版** through an SDLPAL port (`pal-go`)
+* **Arcade and Neo Geo** through MAME 0.37b5 / mame2000 (`mame-go`), with the
+  ROM regions cached in a dedicated 6 MB flash partition
 
-### Retro-Go features:
-- In-game menu
-- Favorites and recently played
-- GB color palettes, RTC adjust and save
-- NES color palettes, PAL roms, NSF support
-- More emulators and applications
-- Scaling and filtering options
-- Better performance and compatibility
-- Turbo Speed/Fast forward
-- Customizable launcher
-- Cover art and save state previews
-- Multiple save slots per game
-- Wifi file manager
-- And more!
+中文说明见 [README_zh.md](README_zh.md)。上游原本的说明保留在
+[README_upstream.md](README_upstream.md)。
 
-### Screenshots
-![Preview](assets/retro-go-preview.jpg)
+Verified on real hardware: Sword and Fairy boots, plays with music and effects,
+saves to SD; MAME boots, the long-press menu works, and mid-size arcade ROMs
+run at a playable speed (~280 MHz overclock).
 
+---
 
-# Installation
+## 1. What is in the image
 
-### ODROID-GO
-  1. Download `retro-go_1.x_odroid-go.fw` from the [release page](https://github.com/ducalex/retro-go/releases/) and copy it to `/odroid/firmware` on your sdcard.
-  2. Power up the device while holding down B.
-  3. Select retro-go in the files list and flash it.
+| Tab | App | Partition | Size | ROM folder |
+|---|---|---|---|---|
+| Duke Nukem 3D | `duke3d-go` | app/17 | 0.94 MB | `/sd/roms/duke3d` |
+| Tomb Raider | `openlara` | app/18 | 1.12 MB | `/sd/roms/openlara` |
+| Sword and Fairy | `pal-go` | app/19 | 2.5 MB | `/sd/roms/sdlpal` |
+| Arcade (MAME) | `mame-go` | app/20 | 2 MB | `/sd/roms/arcade` |
+| Neo Geo | `mame-go` | app/20 | shared | `/sd/roms/neogeo` |
+| ROM cache | — | data/0x40 `mamerom` | 6 MB | written by `mame-go` |
 
-### MyRetroGameCase G32 (GBC)
-  1. Download `retro-go_1.x_mrgc-g32.fw` from the [release page](https://github.com/ducalex/retro-go/releases/) and copy it to `/espgbc/firmware` on your sdcard.
-  2. Power up the device while holding down MENU (the volume knob).
-  3. Select retro-go in the files list and flash it.
+Launcher, bootloader and NVS live below 1.5 MB. The full image is 14.125 MB of
+a 16 MB chip.
 
-### Other devices
-  1. Download the .img for your device from the [release page](https://github.com/ducalex/retro-go/releases/).
-  2. Connect your device to a computer with a USB cable.
-  3. Flash the image with esptool:
-     - [Command line](https://github.com/espressif/esptool/releases/): Run `esptool.py write_flash --flash_size detect 0x0 retro-go_*.img`
-     - [Web version](https://espressif.github.io/esptool-js/): Connect your device, click Erase Flash, then select your .img file and set address to 0x0, finally click Program)
+`pal-go` and `mame-go` ship code only: no game data, no ROMs and no copyrighted
+assets are embedded in this repository or in the firmware.
 
-Your particular device may require extra steps (like holding a button during power up) or different esptool flags or a special cable. If the above steps fail, you might need to ask the manufacturer for instructions on how to flash new firmware!
+---
 
-If your device is not already supported or if a prebuilt version isn't available for it you can check the [development section](#Development) for more information on how to build for your device.
+## 2. Hardware
 
+### 2.1 Parts
 
-# Usage
+| Part | Note |
+|---|---|
+| ESP32-S3 core board, 44-pin, **N16R8** | 16 MB flash + 8 MB octal PSRAM |
+| 2.4" ST7789 240x320 SPI module | 3.3 V, no touch needed |
+| MAX98357A I2S amp | 4 Ω 3 W speaker |
+| micro SD socket on SPI | its own bus (SPI3) |
+| 6x6x5 tactile switches x15 | active low, internal pull-up |
+| TP4056 Type-C charge/protect module | 1S Li-ion, 1 A |
+| Li-ion cell | 3.7 V, 1000-2000 mAh |
 
-## Game covers / artwork
-Game covers should be placed in the `romart` folder at the base of your sd card. You can obtain a pre-made pack [here](https://github.com/ducalex/retro-go-covers). Retro-Go is also compatible with the older Go-Play romart pack.
+### 2.2 Display - ST7789 on SPI2
 
-You can add missing cover art by creating a PNG image (160x168, 8bit). Two naming schemes are supported:
-- Filename-based: `/romart/nes/Super Mario.png` (notice the rom extension is *not* included)
-- CRC32-based: `/romart/nes/A/ABCDE123.png` where `nes` is the same as the rom folder, and `ABCDE123` is the CRC32 of the game (press A -> Properties in the launcher to find it), and `A` is the first character of the CRC32
+| Panel | ESP32-S3 |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SCL / CLK | GPIO48 |
+| SDA / MOSI | GPIO12 |
+| RES / RST | GPIO3 |
+| DC / RS | GPIO47 |
+| CS | GPIO14 |
+| BLK / LED | GPIO39 (PWM dimming) |
 
-_Note: CRC32-based, which is what is used in the pre-made pack, is much slower than name-based! This type is useful because filenames vary greatly despite having identical CRCs, but if you generate your own art I suggest you use filename-based format and delete all CRC-based art from your SD Card to improve responsiveness._
+Driver: `components/retro-go/drivers/display/st7789.h`, selected by
+`RG_SCREEN_DRIVER 1`; bus at 80 MHz. If the colours look inverted flip
+`RG_SCREEN_RGB_BGR`, if the picture is sideways change `RG_SCREEN_ROTATION`.
 
+### 2.3 Audio - MAX98357A on I2S
 
-## BIOS files
-Some emulators support loading a BIOS. The files should be placed as follows:
-- GB: `/retro-go/bios/gb_bios.bin`
-- GBC: `/retro-go/bios/gbc_bios.bin`
-- FDS: `/retro-go/bios/fds_bios.bin`
-- MSX: In folder `/retro-go/bios/msx/` put: `MSX.ROM` `MSX2.ROM` `MSX2EXT.ROM` `MSX2P.ROM` `MSX2PEXT.ROM` `FMPAC.ROM` `DISK.ROM` `MSXDOS2.ROM` `PAINTER.ROM` `KANJI.ROM`
+| Amp | ESP32-S3 |
+|---|---|
+| VIN | 5 V (louder) or 3V3 |
+| GND | GND |
+| BCLK | GPIO41 |
+| LRC / WS | GPIO42 |
+| DIN | GPIO40 |
+| SD | tie to 3V3 (low = mute) |
+| GAIN | floating 9 dB, GND 15 dB, VDD 3 dB |
 
+`RG_AUDIO_USE_EXT_DAC 1` routes retro-go's audio to this external I2S DAC
+instead of the internal one.
 
-## Game & Watch
-The roms must be packed with [LCD-Game-Shrinker](https://github.com/bzhxx/LCD-Game-Shrinker) and a tutorial can be [found here](https://gist.github.com/DNA64/16fed499d6bd4664b78b4c0a9638e4ef).
+### 2.4 SD card on SPI3
 
+| Socket | ESP32-S3 |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| CS | GPIO10 |
+| MOSI / CMD | GPIO11 |
+| CLK / SCK | GPIO13 |
+| MISO / DAT0 | GPIO9 |
 
-## Wifi
-To use wifi you will need to create a `/retro-go/config/wifi.json` config file. You can define up to 4 different networks, then selectable in the menu. Its content should look like this:
+`RG_STORAGE_SDSPI_HOLD_CS` keeps CS high outside transactions, which the S3
+needs or the card drops off the bus between transfers.
 
-````json
-{
-  "ssid0": "my-network",
-  "password0": "my-password",
-  "ssid1": "my-other-network",
-  "password1": "my-password",
-  "ssid2": "my-third-network",
-  "password2": "my-password",
-  "ssid3": "my-last-network",
-  "password3": "my-password"
-}
-````
+### 2.5 Keys - active low, internal pull-up, other side to GND
 
-### Time synchronization
-Time synchronization happens in the launcher immediately after a successful connection to the network.
-This is done via NTP by contacting `pool.ntp.org` and cannot be disabled at this time.
-Timezone can be configured in the launcher's options menu.
+| Function | GPIO | Sword and Fairy | MAME |
+|---|---|---|---|
+| UP | 7 | up | up |
+| DOWN | 46 | down | down |
+| LEFT | 45 | left | left |
+| RIGHT | 6 | right | right |
+| A | 15 | confirm / talk | button 1 |
+| B | 5 | cancel / game menu | button 2 |
+| START | 17 | auto battle | start |
+| SELECT | 16 | status | select (coin) |
+| MENU | 18 | tap = flee (Q), hold 500 ms = retro-go menu | tap = button 4, hold = retro-go menu |
+| OPTION | 8 | tap = repeat (R), hold 500 ms = retro-go menu | tap = button 5 |
 
-### File manager
-You can find the IP of your device in the *about* menu of retro-go. Then on your PC navigate to
-http://192.168.x.x/ to access the file manager.
+GPIO45 and GPIO46 are strapping pins: do not hold LEFT/DOWN at power-up.
 
+`mame-go` also carries per-game rows for Double Dragon II and Street Fighter II
+(six-button fighters need low punch/kick on B and a kick row on SELECT), and
+START doubles as button 3 as on the original cabinet wiring.
 
-## External DAC (headphones)
+### 2.6 Battery sense
 
-Retro-Go supports [the external DAC mod for the ODROID-GO](https://github.com/backofficeshow/odroid-go-audio-hat)
-which allows high quality audio through headphones. You can switch to it in the menu `Audio Out: Ext DAC`.
+| Sense | ESP32-S3 |
+|---|---|
+| battery + via two equal resistors | GPIO4 (ADC1_CH3, 2x divider) |
 
-<details>
-  <summary>Pinout</summary>
+3500-4200 mV maps to 0-100 %. TP4056 `OUT+ / OUT-` feed the board 5 V and GND.
 
-  | GO PIN | PCM5102A PIN |
-  |--------|---------|
-  | 1 | GND |
-  | 2 | - |
-  | 3 | LCK |
-  | 4 | DIN |
-  | 5 | BCK |
-  | 6 | VIN |
-  | 7 | - |
-  | 8 | - |
-  | 9 | - |
-  | 10 | - |
-</details>
+### 2.7 Keep away from
 
+GPIO26-37 (octal PSRAM / flash), GPIO19/20 (USB), GPIO0 (BOOT), GPIO43/44
+(UART). GPIO38 drives the status LED.
 
-# Issues
+---
 
-### Black screen / Boot loops
-Retro-Go typically detects and resolves application crashes and freezes automatically. However, if you do
-get stuck in a boot loop, you can hold `DOWN` while powering up the device to return to the launcher.
+## 3. Flash layout
 
-### Sound quality
-The volume isn't correctly attenuated on the GO, resulting in upper volume levels that are too loud and
-lower levels that are distorted due to DAC resolution. A quick way to improve the audio is to cut one
-of the speaker wire and add a `33 Ohm (or thereabout)` resistor in series. Soldering is better but not
-required, twisting the wires tightly will work just fine.
-[A more involved solution can be seen here.](https://wiki.odroid.com/odroid_go/silent_volume)
-Alternatively you can use the headphones DAC mod mentioned earlier in this document.
+```
+#  Name       Type  Sub  Offset     Size
+0  nvs        data  2    0x009000   16 KB
+1  otadata    data  0    0x00D000    8 KB
+2  phy_init   data  1    0x00F000    4 KB
+3  launcher   app   16   0x010000   1.5 MB
+4  duke3d-go  app   17   0x190000   0.94 MB
+5  openlara   app   18   0x280000   1.12 MB
+6  pal-go     app   19   0x3A0000   2.5 MB
+7  mame-go    app   20   0x620000   2 MB
+8  mamerom    data  0x40 0x820000   6 MB
+```
 
-### Game Boy SRAM *(aka Save/Battery/Backup RAM)*
-In Retro-Go, save states will provide you with the best and most reliable save experience. That being said, please
-read on if you need or want SRAM saves. The SRAM format is compatible with VisualBoyAdvance so it may be used to
-import or export saves.
+`mamerom` is not a filesystem. `mame-go` maps it with `esp_partition_mmap`,
+writes each game's gfx/sample region once, then compares on later boots, so the
+second start of the same game costs nothing. Without it everything lands in
+PSRAM and CPS2 / Neo Geo sized ROM sets fail on memory.
 
-You can configure automatic SRAM saving in the options menu. A longer delay will reduce stuttering at the cost
-of losing data when powering down too quickly. Also note that when *resuming* a game, Retro-Go will give priority
-to a save state if present.
+6 MB rather than 4 MB because a Neo Geo tile set decodes to roughly 5 MB; 4 MB
+would split one game across flash and PSRAM.
 
-### ZIP files
-Most Retro-Go applications now support ZIP files. ZIP archives should contain only one ROM file and nothing else. ZIP support also depends on available memory and larger ROMs may fail to load on some devices unfortunately.
+---
 
+## 4. Build
 
-# Development
-If you wish to build or modify Retro-Go, you can find help in the following documents:
+Requirements: **ESP-IDF v5.3.x**, Python 3.11. The helper scripts are Windows
+`.bat`; the same commands work anywhere once IDF is exported.
 
-- Build instructions in [BUILDING.md](BUILDING.md)
-- Theming instructions [THEMING.md](THEMING.md)
-- Porting instructions in [PORTING.md](PORTING.md)
-- Translating instructions in [LOCALIZATION.md](LOCALIZATION.md)
+```bat
+git clone https://github.com/sunnybona/retro-go-with-mame.git retro-go
+cd retro-go
+git checkout s3-handheld
 
+rem edit the two paths at the top of scripts\env.bat if your IDF is elsewhere
+scripts\build_app.bat launcher
+scripts\build_app.bat pal-go
+scripts\build_app.bat mame-go
+scripts\build_image.bat
+```
 
-# Acknowledgements
-- The NES/GBC/SMS emulators and base library were originally from the "Triforce" fork of the [official Go-Play firmware](https://github.com/othercrashoverride/go-play) by crashoverride, Nemo1984, and many others.
-- The design of the launcher was originally inspired/copied from [pelle7's go-emu](https://github.com/pelle7/odroid-go-emu-launcher).
-- PCE-GO is a fork of [HuExpress](https://github.com/kallisti5/huexpress) and [pelle7's port](https://github.com/pelle7/odroid-go-pcengine-huexpress/) was used as reference.
-- The Lynx emulator is a port of [libretro-handy](https://github.com/libretro/libretro-handy).
-- The SNES emulator is a port of [Snes9x 2005](https://github.com/libretro/snes9x2005).
-- The DOOM engine is a port of [PrBoom 2.5.0](http://prboom.sourceforge.net/).
-- The Genesis emulator is a port of [Gwenesis](https://github.com/bzhxx/gwenesis/) by bzhxx.
-- The Game & Watch emulator is a port of [lcd-game-emulator](https://github.com/bzhxx/lcd-game-emulator) by bzhxx.
-- The MSX emulator is a port of [fMSX](https://fms.komkon.org/fMSX/) by Marat Fayzullin.
-- PNG support is provided by [lodepng](https://github.com/lvandeve/lodepng/).
-- PCE cover art is from [Christian_Haitian](https://github.com/christianhaitian).
-- Some icons from [Rokey](https://iconarchive.com/show/seed-icons-by-rokey.html).
-- Background images from [es-theme-gbz35](https://github.com/rxbrad/es-theme-gbz35).
-- Special thanks to [RGHandhelds](https://www.rghandhelds.com/) and [MyRetroGamecase](https://www.myretrogamecase.com/) for sending me a [G32](https://www.myretrogamecase.com/products/game-mini-g32-esp32-retro-gaming-console-1) device.
-- The [ODROID-GO](https://forum.odroid.com/viewtopic.php?f=159&t=37599) community for encouraging the development of retro-go!
+`build_image.bat` builds all five apps and packs `retro-go_s3-handheld.img`
+including the `mamerom` partition; `tools/mkfw.py` learned the
+`(1, 0x40, size, mamerom)` tuple for that.
 
-# License
-Everything in this project is licensed under the [GPLv2 license](COPYING) with the exception of the following components:
-- fmsx/components/fmsx (MSX Emulator, custom non-commercial license)
-- handy-go/components/handy (Lynx emulator, zlib)
+A single app can also be built through upstream's tool directly:
+
+```bat
+python rg_tool.py build pal-go --target esp32-s3-devkit
+```
+
+### 4.1 sdkconfig
+
+`sdkconfig` is git-ignored (upstream convention), so confirm these before
+building `pal-go`:
+
+| Option | Value | Why |
+|---|---|---|
+| `CONFIG_SPIRAM_USE_MALLOC` | y | the SDL shim allocates from PSRAM |
+| `CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL` | 32768 | keep small blocks internal |
+| `CONFIG_FREERTOS_HZ` | 100 | retro-go timing |
+| `CONFIG_ESP_TASK_WDT` | not set | the mixer blocks on I2S by design |
+| `CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT` | y | a panic must reboot, not hang |
+
+`pal-go`'s audio task gets a **32 KB stack in PSRAM**; the OPL2 emulator plus
+the RIX decoder does not fit in 8 KB.
+
+---
+
+## 5. Flash and first boot
+
+The core board has no auto-reset circuit: **hold BOOT, start the command,
+release BOOT when `Connecting...` appears.**
+
+```bat
+rem full image including the partition table - this ERASES the NVS settings
+scripts\flash.bat COM3
+
+rem routine update of a single app, keeps NVS
+scripts\flash.bat COM3 pal-go
+
+rem add the mamerom partition to an existing install
+scripts\flash.bat COM3 table
+```
+
+The third form writes `partition_table.bin` (or `pt_mamerom.bin`, same bytes)
+at 0x8000. It is safe because every existing app keeps its offset; only a new
+data partition is appended.
+
+Healthy boot looks like this:
+
+```
+boot:  8 mamerom          Unknown data     01 40 00820000 00600000
+[info] rg_storage_init: Storage mounted at /sd.
+[info] gui_add_tab: Tab 'sdlpal' added at index 2
+[info] gui_add_tab: Tab 'arcade' added at index 3
+[info] gui_add_tab: Tab 'neogeo' added at index 4
+```
+
+while playing, every 5 s:
+
+```
+[AUDIO] cb=1234 int=95/60 psram=3900/3800 stack=12000
+```
+
+`cb` is the mixer callback counter: it must keep increasing. If it freezes the
+watchdog prints `[AUDIO] mixer callback stuck … ms` and restarts.
+
+---
+
+## 6. SD card layout
+
+```
+/sd/
+├── retro-go/
+│   ├── config/           global.json, launcher.json
+│   └── saves/            per-app saves
+├── roms/
+│   ├── sdlpal/           the 18 data files of the 98 release (~30 MB)
+│   │   abc.mkf ball.mkf data.mkf f.mkf fbp.mkf fire.mkf gop.mkf
+│   │   map.mkf mgo.mkf mus.mkf pat.mkf rgm.mkf rng.mkf sss.mkf
+│   │   sounds.mkf word.dat m.msg  + an empty pal.pal as the entry
+│   ├── arcade/           MAME 0.37b5 romset zips (ddragon2.zip, sf2.zip …)
+│   ├── neogeo/           neogeo.zip (BIOS) + game zips
+│   ├── duke3d/           duke3d.grp
+│   └── openlara/         Tomb Raider .tr1 files
+└── romart/               optional cover art (arcade/ddragon2.png …)
+```
+
+Sword and Fairy saves to `/sd/roms/sdlpal/N.rpg` (5 slots); MAME high scores to
+`/sd/retro-go/saves/arcade/mame2000/hi/`.
+
+---
+
+## 7. How the two ports work
+
+### 7.1 `pal-go` - SDLPAL on a 320x240 panel
+
+SDLPAL renders a 640x400 paletted canvas. `sdl12/video.c` converts one scanline
+pair at a time to RGB565 big-endian and pushes it through retro-go's display
+driver, so only one line buffer is needed instead of a full 640x400 surface.
+
+Audio is the part that took several revisions:
+
+* The mixer is its own task (`pal_audio`, core 1, priority 7) feeding
+  `rg_audio`; game logic runs on core 0.
+* `SDL_LockAudio` / `SDL_UnlockAudio` used to be empty. They are now a
+  **recursive mutex**, because `AUDIO_PlayMusic` rewrote the player struct
+  (`iNextMusic`, fade counters, the RIX `FILE*`) while the callback read it.
+* `adplug/rix.cpp` **never touches the SD card from the mixer**. The game
+  thread preloads the requested subsong into a two-slot RAM cache before
+  publishing the switch, and `in_audio_task()` hard-blocks the SD fallback.
+  Reading `mus.mkf` inside the callback raced the game thread's own reads and
+  wedged FATFS; the game task then blocked in the VFS lock and the panel kept
+  the last frame - the "frozen picture" symptom.
+* `pal_awdt` watches the mixer: a callback longer than 3 s would freeze the
+  picture forever, so it logs `[AUDIO] mixer callback stuck ... ms` and
+  restarts. A hang becomes a diagnosable reboot instead of a dead handheld.
+* AVI playback is forced off (`fEnableAviPlay = FALSE`); the S3 cannot decode
+  it in real time and the fade-in produced a black screen.
+
+### 7.2 `mame-go` - MAME 0.37b5
+
+Ported from the retro-go-pro fork. The M6809/HD6309 cores, CPS1, Neo Geo and
+the sound cores are upstream mame2000 code. Changes here:
+
+* `linker.lf` puts mame2000's large static tables in `extram_bss` (PSRAM);
+  `rgb6_to_pen` alone is 256 KB.
+* Game ROM regions go through `mamego_flash_store()` into `mamerom` (§3).
+* Overclock level 8 (~280 MHz) at boot, verified stable on this board.
+* MENU / OPTION are short-tap buttons 4 and 5, hold either 500 ms for the
+  retro-go menu; A/B/START/SELECT keep the upstream mapping.
+
+---
+
+## 8. Known limits
+
+* CPS2 and Neo Geo fighters run, but the heaviest titles still drop frames.
+  Going past overclock level 8 wants a heatsink.
+* Neo Geo's first boot converts sprite data into
+  `/sd/retro-go/mame/mame2000/neospr/` and takes a while afterwards.
+* SDLPAL keeps ~18 files open, hence `max_files = 20` in `rg_storage.c`;
+  lowering it makes the mount fail.
+* No RTC: the clock is seeded from the SD card at boot.
+* The sixth arcade button (MAME `R`, heavy kick in SF2) has no physical key yet.
+
+---
+
+## 9. Credits and licence
+
+* [retro-go](https://github.com/DynaMight1124/retro-go), megapack branch -
+  launcher, display/audio/storage drivers
+* [SDLPAL](https://github.com/sdlpal/sdlpal) - the Sword and Fairy engine
+* [AdPlug](https://github.com/adplug/adplug) - RIX / OPL2 music
+* [retro-go-pro](https://github.com/pjcau/retro-go-pro) - the mame-go fork used
+  here, and MAME 0.37b5 (mame2000-libretro)
+
+Licences follow upstream: retro-go GPLv2, SDLPAL GPLv3, MAME 0.37b5 under its
+own BSD-style licence. No ROM data or game assets are distributed here.
