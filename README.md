@@ -273,9 +273,16 @@ Sword and Fairy saves to `/sd/roms/sdlpal/N.rpg` (5 slots); MAME high scores to
 
 ### 7.1 `pal-go` - SDLPAL on a 320x240 panel
 
-SDLPAL renders a 640x400 paletted canvas. `sdl12/video.c` converts one scanline
-pair at a time to RGB565 big-endian and pushes it through retro-go's display
-driver, so only one line buffer is needed instead of a full 640x400 surface.
+The engine runs at its native 320x200 in 8-bit indexed colour (see
+`PAL_DEFAULT_WINDOW_WIDTH/HEIGHT` in `pal_config.h`). `sdl12/video.c` hands that
+8bpp surface and its 256-entry palette straight to `rg_display_submit()` as
+`RG_PIXEL_PAL565_LE`; retro-go's display driver does the scaling and centring
+(FIT to 320x240, 20-pixel bars top and bottom), and the shim never converts a
+pixel itself.
+
+The full step-by-step port - skeleton, memory moves, long-press keys, and the
+three rounds of music-freeze debugging - is written up in
+**[docs/pal-go-port-guide-zh.md](docs/pal-go-port-guide-zh.md)** (Chinese).
 
 Audio is the part that took several revisions:
 

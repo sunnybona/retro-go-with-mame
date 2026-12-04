@@ -264,8 +264,14 @@ boot:  8 mamerom          Unknown data     01 40 00820000 00600000
 
 ### 7.1 `pal-go` —— 320x240 屏上的 SDLPAL
 
-SDLPAL 内部是一块 640x400 调色板画布。`sdl12/video.c` 每次把相邻两行转成
-RGB565 大端推给 retro-go 的显示驱动，所以只需要一行缓冲，而不是整块 640x400 表面。
+仙剑 98 在 320x200、8 位索引色下工作（见 `pal_config.h` 的
+`PAL_DEFAULT_WINDOW_WIDTH/HEIGHT`）。`sdl12/video.c` 把这块 8bpp 表面连同 256 色
+查找表一起交给 `rg_display_submit()`，格式 `RG_PIXEL_PAL565_LE`，缩放和居中由
+retro-go 的显示驱动完成（FIT 到 320x240，上下各留 20 像素黑边），垫片里不做
+逐像素转换。
+
+从零搭到这个状态的完整过程——包括骨架、内存搬迁、按键长按，以及三轮音乐死机
+排查——写在 **[docs/pal-go-port-guide-zh.md](docs/pal-go-port-guide-zh.md)**。
 
 音频是花时间最多的部分：
 
