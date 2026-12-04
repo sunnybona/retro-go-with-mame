@@ -709,6 +709,9 @@ void applications_init(void)
     application("Celeste", "celeste", "p8", "retro-ports", 0);
     application("Outrun", "cannonball", "ball", "retro-ports", 0);
     application("Tomb Raider", "openlara", "tr1", "openlara", 0);
+    application("Sword and Fairy", "sdlpal", "pal", "pal-go", 0);
+    application("Arcade (MAME)", "arcade", "zip", "mame-go", 0);
+    application("Neo Geo", "neogeo", "zip", "mame-go", 0);
     application("Pico-8", "pico8", "p8 png zip", "pico8", 0);
     application("Commodore 64", "c64", "crt zip prg d64 t64", "frodo", 0);
     application("Open Tyrian", "opentyrian", "cdt", "retro-ports", 0);
