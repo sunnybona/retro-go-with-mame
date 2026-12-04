@@ -20,7 +20,7 @@ PROJECT_ICON = os.getenv("PROJECT_ICON", "assets/icon.raw")
 PROJECT_APPS = {
   # Project name  Type, SubType, Size
   'updater':      [0, 0,  393216],
-  'launcher':     [0, 16, 1048576],
+  'launcher':     [0, 16, 1572864],
   'retro-core':   [0, 16, 851968],
   'prboom-go':    [0, 16, 851968],
   'snes9x':       [0, 16, 655360],
@@ -38,6 +38,8 @@ PROJECT_APPS = {
   'frodo':        [0, 16, 655360],
   'retro-ports':  [0, 16, 851968],
   'vmu-go':       [0, 16, 524288],
+  'pal-go':       [0, 16, 2621440],
+  'mame-go':      [0, 16, 2097152],
 }
 # PROJECT_APPS = {}
 # for t in glob.glob("*/CMakeLists.txt"):

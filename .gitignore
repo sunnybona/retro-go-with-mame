@@ -21,3 +21,19 @@ build/
 /stdout.txt
 /gmon.out
 /*.exe
+
+# ---- s3-handheld local additions ----
+# build logs and snapshots are not part of the port
+*.log
+/_snapshot/
+# local ROM / game data pulled from the user's cards
+/roms/
+*.tr1
+/game/
+/duke3d-13d.grp/
+duke3d-13d.grp/
+# prebuilt firmware helpers
+/pt_mamerom.bin
+/pt_mame.bin
+/retro-go*.img
+retro-go_*.img

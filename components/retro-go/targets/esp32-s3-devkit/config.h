@@ -7,7 +7,7 @@
 /****************************************************************************
  * Status LED                                                               *
  ****************************************************************************/
-#define RG_LED_DRIVER               1   // 1 = GPIO
+#define RG_LED_DRIVER               0   // 1 = GPIO
 #define RG_GPIO_LED                 GPIO_NUM_38
 // #define RG_GPIO_LED_INVERT          // Uncomment if the LED is active LOW
 
@@ -58,9 +58,9 @@
 /****************************************************************************
  * Video                                                                    *
  ****************************************************************************/
-#define RG_SCREEN_DRIVER            0   // 0 = ILI9341/ST7789
+#define RG_SCREEN_DRIVER            1   // 0 = ILI9341/ST7789
 #define RG_SCREEN_HOST              SPI2_HOST
-#define RG_SCREEN_SPEED             SPI_MASTER_FREQ_40M
+#define RG_SCREEN_SPEED             SPI_MASTER_FREQ_80M
 #define RG_SCREEN_BACKLIGHT         1
 #define RG_SCREEN_WIDTH             320
 #define RG_SCREEN_HEIGHT            240
@@ -90,6 +90,7 @@
     ILI9341_CMD(0xE1, 0x00, 0x0E, 0x14, 0x03, 0x11, 0x07, 0x31, 0xC1, 0x48, 0x08, 0x0F, 0x0C, 0x31, 0x36, 0x0F);
 #define RG_SCREEN_DEINIT() \
     /* Nothing to do */
+#if 0
 #define RG_GPIO_LCD_MISO            GPIO_NUM_NC
 #define RG_GPIO_LCD_MOSI            GPIO_NUM_12
 #define RG_GPIO_LCD_CLK             GPIO_NUM_48
@@ -98,19 +99,51 @@
 #define RG_GPIO_LCD_BCKL            GPIO_NUM_39
 // #define RG_GPIO_LCD_BCKL_INVERT     // Uncomment if the LED is active LOW
 #define RG_GPIO_LCD_RST             GPIO_NUM_3
+#endif
+
+#define RG_GPIO_LCD_MISO            GPIO_NUM_NC
+#define RG_GPIO_LCD_MOSI            GPIO_NUM_12
+#define RG_GPIO_LCD_CLK             GPIO_NUM_48
+#define RG_GPIO_LCD_CS              GPIO_NUM_14
+#define RG_GPIO_LCD_DC              GPIO_NUM_47
+#define RG_GPIO_LCD_BCKL            GPIO_NUM_39
+#define RG_GPIO_LCD_RST             GPIO_NUM_3
+
+
 
 
 /****************************************************************************
  * Input                                                                    *
  ****************************************************************************/
 // Refer to rg_input.h to see all available RG_KEY_* and RG_GAMEPAD_*_MAP types
+#if 0
 #define RG_GAMEPAD_ADC_MAP {\
     {RG_KEY_UP,    ADC_UNIT_1, ADC_CHANNEL_5, ADC_ATTEN_DB_11, 3072, 4096},\
     {RG_KEY_RIGHT, ADC_UNIT_1, ADC_CHANNEL_6, ADC_ATTEN_DB_11, 1024, 3071},\
     {RG_KEY_DOWN,  ADC_UNIT_1, ADC_CHANNEL_5, ADC_ATTEN_DB_11, 1024, 3071},\
     {RG_KEY_LEFT,  ADC_UNIT_1, ADC_CHANNEL_6, ADC_ATTEN_DB_11, 3072, 4096},\
 }
+
+
+
 #define RG_GAMEPAD_GPIO_MAP {\
+    {RG_KEY_SELECT, .num = GPIO_NUM_16, .pullup = 1, .level = 0},\
+    {RG_KEY_START,  .num = GPIO_NUM_17, .pullup = 1, .level = 0},\
+    {RG_KEY_MENU,   .num = GPIO_NUM_18, .pullup = 1, .level = 0},\
+    {RG_KEY_OPTION, .num = GPIO_NUM_8,  .pullup = 1, .level = 0},\
+    {RG_KEY_A,      .num = GPIO_NUM_15, .pullup = 1, .level = 0},\
+    {RG_KEY_B,      .num = GPIO_NUM_5,  .pullup = 1, .level = 0},\
+}
+#endif
+
+#define RG_GAMEPAD_ADC1_MAP {\
+}
+
+#define RG_GAMEPAD_GPIO_MAP {\
+    {RG_KEY_UP,     .num = GPIO_NUM_7,  .pullup = 1, .level = 0},\
+    {RG_KEY_RIGHT,  .num = GPIO_NUM_6,  .pullup = 1, .level = 0},\
+    {RG_KEY_DOWN,   .num = GPIO_NUM_46, .pullup = 1, .level = 0},\
+    {RG_KEY_LEFT,   .num = GPIO_NUM_45, .pullup = 1, .level = 0},\
     {RG_KEY_SELECT, .num = GPIO_NUM_16, .pullup = 1, .level = 0},\
     {RG_KEY_START,  .num = GPIO_NUM_17, .pullup = 1, .level = 0},\
     {RG_KEY_MENU,   .num = GPIO_NUM_18, .pullup = 1, .level = 0},\
