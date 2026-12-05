@@ -289,9 +289,17 @@ boot:  8 mamerom          Unknown data     01 40 00820000 00600000
 
 仙剑 98 在 320x200、8 位索引色下工作（见 `pal_config.h` 的
 `PAL_DEFAULT_WINDOW_WIDTH/HEIGHT`）。`sdl12/video.c` 把这块 8bpp 表面连同 256 色
-查找表一起交给 `rg_display_submit()`，格式 `RG_PIXEL_PAL565_LE`，缩放和居中由
-retro-go 的显示驱动完成（FIT 到 320x240，上下各留 20 像素黑边），垫片里不做
-逐像素转换。
+查找表一起交给 `rg_display_submit()`，格式 `RG_PIXEL_PAL565_LE`，缩放由 retro-go
+的显示驱动完成，垫片里不做逐像素转换。
+
+缩放模式在游戏内长按 OPTION 的 Options 里改：`Fit` 保持 320x200 的比例、上下各留
+20 像素黑边；`Full` 拉伸到整块 320x240，同时也是 VGA 时代的正确像素比例（320x200
+本来是配 4:3 显示器的长方形像素）。
+
+注意 `SDL_SetVideoMode` **不能**调用 `rg_display_set_geometry(width, height)` —— 那是
+修改「屏幕」尺寸，把它压成 320x200 之后 retro-go 就没有第 201~240 行可拉伸，`Full`
+会和 `Fit` 表现完全一样（画面贴在顶部、底部 40 行黑）。屏幕尺寸始终由
+`rg_display_init()` 设成 320x240，源尺寸由每帧提交的表面决定。
 
 从零搭到这个状态的完整过程——包括骨架、内存搬迁、按键长按，以及三轮音乐死机
 排查——写在 **[docs/pal-go-port-guide-zh.md](docs/pal-go-port-guide-zh.md)**。

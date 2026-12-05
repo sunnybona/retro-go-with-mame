@@ -219,7 +219,13 @@ SDL_Surface *SDL_SetVideoMode(int width, int height, int bpp, Uint32 flags)
     g_videoInfo.h = height;
     g_videoInfo.vfmt = g_screen->format;
 
-    rg_display_set_geometry(width, height, NULL);
+    /* Do NOT call rg_display_set_geometry() with the engine's own resolution:
+     * that resizes the *screen* to 320x200 and leaves retro-go with no rows to
+     * scale into, so Scaling=Full looks exactly like Fit. The screen stays at
+     * RG_SCREEN_WIDTH x RG_SCREEN_HEIGHT (set by rg_display_init) and the
+     * source size is taken from the submitted surface, which is what lets the
+     * display task stretch 320x200 over the full 320x240 panel.
+     * (This was the reason "Full" did nothing on the handheld.) */
     g_palDirty = true;
     RG_LOGI("SDL_SetVideoMode %dx%d@%d", width, height, bpp);
     return g_screen;

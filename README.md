@@ -302,9 +302,19 @@ match the current 190,064 B — **do not use it as a template**. Full notes in
 The engine runs at its native 320x200 in 8-bit indexed colour (see
 `PAL_DEFAULT_WINDOW_WIDTH/HEIGHT` in `pal_config.h`). `sdl12/video.c` hands that
 8bpp surface and its 256-entry palette straight to `rg_display_submit()` as
-`RG_PIXEL_PAL565_LE`; retro-go's display driver does the scaling and centring
-(FIT to 320x240, 20-pixel bars top and bottom), and the shim never converts a
-pixel itself.
+`RG_PIXEL_PAL565_LE`; retro-go's display driver does the scaling, and the shim
+never converts a pixel itself.
+
+The scaling mode lives in the in-game Options (long-press OPTION): `Fit` keeps the
+320x200 aspect with 20-pixel bars top and bottom, `Full` stretches to the whole
+320x240 panel - which is also the correct pixel aspect, since 320x200 was meant to
+be shown on a 4:3 monitor with non-square pixels.
+
+Note that `SDL_SetVideoMode` must **not** call `rg_display_set_geometry(width, height)`:
+that resizes the *screen*, and shrinking it to 320x200 leaves retro-go with no rows
+201-240 to stretch into, making `Full` behave exactly like `Fit` (picture pinned to the
+top, 40 dead rows at the bottom). The screen stays 320x240 (set by `rg_display_init()`);
+the source size comes from the surface submitted each frame.
 
 The full step-by-step port - skeleton, memory moves, long-press keys, and the
 three rounds of music-freeze debugging - is written up in
