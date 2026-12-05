@@ -267,6 +267,32 @@ watchdog prints `[AUDIO] mixer callback stuck … ms` and restarts.
 Sword and Fairy saves to `/sd/roms/sdlpal/N.rpg` (5 slots); MAME high scores to
 `/sd/retro-go/saves/arcade/mame2000/hi/`.
 
+### 6.1 Max-level test saves (`tools/pal_save`)
+
+For testing engine features (scene transitions, battles, audio, saving) without grinding:
+
+| File | Purpose |
+|---|---|
+| `1.rpg` | **Not committed** — one `gen` run produces it locally: scene 1, Li Xiaoyao + Zhao Ling'er both Lv99, all stats 999, spells filled from the level-up table |
+| `pal_make_max_save.py` | `gen` builds a fresh maxed save from game data; `patch` maxes the characters in your existing save, leaving story and inventory untouched |
+| `verify_save.py` | Re-reads the save the way `PAL_LoadGame` does and prints party / stats / spells / script tables with a verdict |
+| `生成满级存档.bat` | Double-click to regenerate `1.rpg` and verify it |
+| `拉满现有存档.bat` | Drop a `.rpg` on it to max the characters only |
+| `校验存档.bat` | Drop a `.rpg` on it for the report only |
+
+The file follows `SAVEDGAME_WIN`: a 5,664 B common block plus `rgObject[600]×14` and
+`rgEventObject[5500]×32`, 190,064 B total. The baseline comes from `Sss.mkf#0/#1/#2`
+(event / scene / object tables) and `Data.mkf#3` (default player roles), with every other
+field set as `PAL_LoadDefaultGame()` does — so loading it equals "new game + max level".
+
+**Prefer `patch` over overwriting slot 1**: scene 1 is the opening, and loading it runs the
+scene OnEnter script, which can occasionally rewrite the party. With `patch` you keep the
+exact spot you were playing from.
+
+The `0.rpg` shipped with the ALI213 repack (176,432 B) is an older structure and does not
+match the current 190,064 B — **do not use it as a template**. Full notes in
+`tools/pal_save/满级存档说明.md`.
+
 ---
 
 ## 7. How the two ports work
